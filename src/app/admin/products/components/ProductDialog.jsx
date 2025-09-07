@@ -53,6 +53,8 @@ const formSchema = z.object({
 
     sku: z.string().optional(),
     hsn: z.string().optional(),
+    rating: z.string().optional(),
+    reviewCount: z.string().optional(),
     slug: z.string().min(1, "Slug is required"),
     active: z.boolean(),
     tags: z.any().optional(),
@@ -90,6 +92,8 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
             basePrice: 0,
             sku: "",
             hsn: "",
+            rating: "",
+            reviewCount: "",
             slug: "",
             active: true,
             description: "",
@@ -113,6 +117,8 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                 basePrice: selectedProduct?.basePrice ?? 0,
                 sku: selectedProduct?.sku ?? "",
                 hsn: selectedProduct?.hsn ?? "",
+                rating: selectedProduct?.rating ?? "",
+                reviewCount: selectedProduct?.reviewCount ?? "",
                 slug: selectedProduct?.slug ?? "",
                 active: selectedProduct?.active ?? true,
                 tags: selectedProduct?.tags ? selectedProduct.tags.join(", ") : "",
@@ -133,6 +139,8 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                 sku: "",
                 hsn: "",
                 slug: "",
+                rating: "",
+                reviewCount: "",
                 active: true,
                 description: "",
                 tags: "",
@@ -258,6 +266,7 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                     </FormItem>
                                 )}
                             />
+
                             {/* Slug */}
                             <div className='hidden'>
                                 <FormField
@@ -290,7 +299,7 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                 )}
                             />
 
-                            <div className='grid grid-cols-1 sm:grid-cols-3 gap-2'>
+                            <div className='grid grid-cols-1 sm:grid-cols-5 gap-2'>
                                 {/* category */}
                                 <FormField
                                     control={form.control}
@@ -350,6 +359,44 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                                 <Input
                                                     type='text'
                                                     placeholder="Enter HSN"
+                                                    {...field}
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                {/* rating */}
+                                <FormField
+                                    control={form.control}
+                                    name='rating'
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Rating (4.0 / 4.3)</FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    type='text'
+                                                    placeholder="Product Rating"
+                                                    {...field}
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                {/* reviewCount */}
+                                <FormField
+                                    control={form.control}
+                                    name='reviewCount'
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Total Reviews </FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    type='text'
+                                                    placeholder="879 / 2989 / 124"
                                                     {...field}
                                                 />
                                             </FormControl>
