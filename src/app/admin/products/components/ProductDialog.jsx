@@ -51,10 +51,10 @@ const formSchema = z.object({
         return typeof val === "string" ? Number(val) : val;
     }, z.number().min(0, "GST must be a positive number")),
 
-    sku: z.string().optional(),
-    hsn: z.string().optional(),
-    rating: z.string().optional(),
-    reviewCount: z.string().optional(),
+    sku: z.any().optional(),
+    hsn: z.any().optional(),
+    rating: z.any().optional(),
+    reviewCount: z.any().optional(),
     slug: z.string().min(1, "Slug is required"),
     active: z.boolean(),
     tags: z.any().optional(),
