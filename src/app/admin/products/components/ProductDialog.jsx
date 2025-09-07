@@ -1,4 +1,3 @@
-// <file top unchanged imports — same as yours>
 import React from 'react'
 import dynamic from 'next/dynamic';
 const RTEFieldGlobal = dynamic(
@@ -15,13 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import PCard from '@/components/custom/PCard';
 import { Loader2, Plus, X } from 'lucide-react';
-import MultiImageSelector from '@/components/MultiImageSelector';
 import Image from 'next/image';
 import { Textarea } from '@/components/ui/textarea';
 import toast from 'react-hot-toast';
@@ -73,8 +69,6 @@ const formSchema = z.object({
 });
 
 function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate, isSubmitting, error, categories, brands }) {
-    console.log(selectedProduct)
-    // console.log(brands)
     const [brandDialog, setBrandDialog] = useState(false)
     const [image, setImage] = useState(null)
     const { createBrand } = useBrands();
@@ -83,7 +77,6 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
         isPending: isCreating,
         error: createError,
     } = createBrand;
-
 
     const form = useForm({
         resolver: zodResolver(formSchema),
@@ -100,7 +93,7 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
             slug: "",
             active: true,
             description: "",
-            tags: [],
+            tags: "",
             descriptionPoints: [],
             keyInformation: [],
             categoryId: "",
@@ -122,7 +115,7 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                 hsn: selectedProduct?.hsn ?? "",
                 slug: selectedProduct?.slug ?? "",
                 active: selectedProduct?.active ?? true,
-                tags: selectedProduct?.tags ?? [],
+                tags: selectedProduct?.tags ? selectedProduct.tags.join(", ") : "",
                 description: selectedProduct?.description ?? "",
                 descriptionPoints: selectedProduct?.descriptionPoints ?? [],
                 keyInformation: selectedProduct?.keyInformation ?? [],
@@ -142,14 +135,14 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                 slug: "",
                 active: true,
                 description: "",
-                tags: [],
+                tags: "",
                 descriptionPoints: [],
                 keyInformation: [],
                 categoryId: "",
                 images: [],
             });
         }
-    }, [selectedProduct, reset]);
+    }, [selectedProduct, reset, open]);
 
     const watchName = form.watch("fullName");
     useEffect(() => {
@@ -185,14 +178,26 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
     })
 
     async function onSubmit(values) {
-        const tagsArray = values.tags
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter((tag) => tag.length > 0)
+        let finalData = { ...values }
 
-        const finalData = {
-            ...values,
-            tags: tagsArray
+        if (values?.tags) {
+            let tagsArray = [];
+
+            if (Array.isArray(values.tags)) {
+                tagsArray = values.tags;
+            } else if (typeof values.tags === "string") {
+                tagsArray = values.tags
+                    .split(",")
+                    .map((tag) => tag.trim())
+                    .filter((tag) => tag.length > 0);
+            }
+
+            finalData = {
+                ...finalData,
+                tags: tagsArray,
+            };
+        } else {
+            finalData.tags = [];
         }
 
         console.log("Submitting values:", finalData)
@@ -366,6 +371,7 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                                 <Input
                                                     type="number"
                                                     placeholder="1699"
+                                                    {...field}
                                                     onChange={(e) => {
                                                         const value = e.target.value;
                                                         field.onChange(value === '' ? '' : Number(value));
