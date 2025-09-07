@@ -151,7 +151,7 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
         }
     }, [selectedProduct, reset]);
 
-    const watchName = form.watch("name");
+    const watchName = form.watch("fullName");
     useEffect(() => {
         const slug = watchName
             ?.toLowerCase()
