@@ -74,7 +74,7 @@ export default function ProductsListView({
                             <TableHead className="w-[50px]">#</TableHead>
                             <TableHead className="">Quickers</TableHead>
                             <TableHead className="">Image</TableHead>
-                            <TableHead className="">Brand</TableHead>
+{/*                             <TableHead className="">Brand</TableHead> */}
                             <TableHead className="">Full Name</TableHead>
                             <TableHead className="">Category</TableHead>
                             <TableHead className="">Price</TableHead>
@@ -165,7 +165,7 @@ export default function ProductsListView({
                                     <div className="py-2">
                                         <Image
                                             src={product?.images[0] || '/not-found-img.webp'}
-                                            alt={product?.name}
+                                            alt={"product"}
                                             width={60}
                                             height={60}
                                             className="object-contain rounded"
@@ -174,11 +174,11 @@ export default function ProductsListView({
                                 </TableCell>
 
                                 {/* 3. Name */}
-                                <TableCell className=" text-sm">
+{/*                                 <TableCell className=" text-sm">
                                     <div className='max-w-32 text-wrap text-xs'>
                                         {product?.name}
                                     </div>
-                                </TableCell>
+                                </TableCell> */}
 
                                 {/* 3. full Name */}
                                 <TableCell className="">
