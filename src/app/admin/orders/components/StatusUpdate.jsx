@@ -17,6 +17,19 @@ function StatusUpdate({ order, orderId, status }) {
         "Delivered",
     ]
 
+    const STATUS_VARIANTS = {
+        New: 'yellow',           // yellow
+        Accepted: 'green',      // green
+        Rejected: 'red',      // red
+        Shipped: 'yellow',       // yellow/orange
+        Delivered: 'green',     // green
+        Cancelled: 'red', // red
+        Returned: 'red',  // red
+        Replaced: 'purple',      // purple/outline
+        Hold: 'gray',        // gray or custom secondary
+    }
+    const variant = STATUS_VARIANTS[order.status] || 'default'
+
     function isDisabled(status) {
         if (order.status != "New")
             return true;
@@ -48,7 +61,7 @@ function StatusUpdate({ order, orderId, status }) {
     return (
         <div>
             <Select defaultValue={status} onValueChange={(e) => handleUpdateStatus(e)}>
-                <SelectTrigger className={'max-h-6 text-xs p-1'}>
+                <SelectTrigger className={`max-h-6 text-xs p-1 bg-${variant}-100`}>
                     <SelectValue placeholder="Update Status" />
                 </SelectTrigger>
                 <SelectContent>

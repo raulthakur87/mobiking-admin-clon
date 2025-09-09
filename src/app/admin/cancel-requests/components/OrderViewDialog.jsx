@@ -108,7 +108,7 @@ export function OrderViewDialog({ order, children, canEditCancel }) {
                             {(order.items || []).map((it, i) => (
                                 <TableRow key={i}>
                                     <TableCell>{i + 1}</TableCell>
-                                    <TableCell className={'max-w-80'}> <div className='text-wrap'>{safe(it?.productId?.name)}</div></TableCell>
+                                    <TableCell className={'max-w-80'}> <div className='text-wrap'>{safe(it?.productId?.fullName || it?.fullName)}</div></TableCell>
                                     <TableCell className={'max-w-80'}> <div className='text-wrap'>{safe(it?.variantName)}</div></TableCell>
                                     <TableCell>{safe(it?.quantity)}</TableCell>
                                     <TableCell>{it?.price != null ? `₹${it?.price}` : '-'}</TableCell>

@@ -20,14 +20,15 @@ import Link from 'next/link'
 
 // Map each order status to a Badge variant
 const STATUS_VARIANTS = {
-    New: 'default',           // neutral
+    New: 'yellow',           // yellow
     Accepted: 'success',      // green
-    Shipped: 'warning',       // yellow/orange
+    Rejected: 'destructive',      // red
+    Shipped: 'yellow',       // yellow/orange
     Delivered: 'success',     // green
     Cancelled: 'destructive', // red
     Returned: 'destructive',  // red
     Replaced: 'outline',      // purple/outline
-    Hold: 'secondary',        // gray or custom secondary
+    Hold: 'secondary',
 }
 
 export default function ProductOrdersTable({ orders = [] }) {
@@ -125,7 +126,7 @@ export default function ProductOrdersTable({ orders = [] }) {
                                 </TableCell>
 
                                 <TableCell>
-                                    <Badge variant={STATUS_VARIANTS}>
+                                    <Badge variant={STATUS_VARIANTS[o?.status]}>
                                         {o?.status}
                                     </Badge>
 

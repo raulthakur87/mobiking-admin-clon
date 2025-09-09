@@ -11,7 +11,7 @@ export default function UpperDetailss({ order, admin }) {
     const STATUS_VARIANTS = {
         New: 'yellow',           // yellow
         Accepted: 'success',      // green
-        Rejected: 'destructive',      // green
+        Rejected: 'destructive',      // red
         Shipped: 'yellow',       // yellow/orange
         Delivered: 'success',     // green
         Cancelled: 'destructive', // red
