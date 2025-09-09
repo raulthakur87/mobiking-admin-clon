@@ -220,7 +220,7 @@ export default function Page() {
     const endDate = format(range?.to, 'yyyy-MM-dd')
 
     // Data fetching
-    const { data: customOrdersData, isFetching, error } = getOrdersByDate({
+    const { data: customOrdersData, isLoading, error } = getOrdersByDate({
         params: {
             page: page,
             limit: limit,
@@ -274,7 +274,7 @@ export default function Page() {
     // if (showAmountCards) {
     const {
         data: salesCountData,
-        isFetching: isSalesFetching,
+        isLoading: isSalesFetching,
         refetch: refetchSales
     } = getSalesByDate({ params: { startDate, endDate }, enabled: false });
 
@@ -362,7 +362,7 @@ export default function Page() {
                         onlyAdmin() &&
                         (
                             <Button variant="outline"
-                                disabled={isFetching}
+                                disabled={isLoading}
                                 onClick={handleExportData}
                             >
                                 Export as CSV
@@ -426,7 +426,7 @@ export default function Page() {
                             setPage(1);
                         }}
                     >
-                        {isFetching
+                        {isLoading
                             ? <div className='flex items-center justify-center mb-2'><Loader2 size={24} className='animate-spin' /></div>
                             : <h2 className="text-2xl font-bold">
                                 {STATUS_COUNT_MAP[statusFilter] ?? 0}
@@ -470,8 +470,8 @@ export default function Page() {
                     onClick={
                         () => handleDebouncedSearch("")
                     }
-                    variant={isFetching ? 'secondary' : 'default'}
-                    disabled={isFetching}
+                    variant={isLoading ? 'secondary' : 'default'}
+                    disabled={isLoading}
                 >
                     Reset
                 </Button>
@@ -510,7 +510,7 @@ export default function Page() {
             </LayoutGroup>
             {/* Table */}
             {
-                isFetching ?
+                isLoading ?
                     <TableSkeleton showHeader={false} />
                     : <OrdersListView
                         orders={orders}
