@@ -20,7 +20,7 @@ export const useImages = () => {
         queryFn: () => localApi.get('/images'),
         enabled: canView,
         staleTime: 5 * 60 * 1000,
-        onError: (err) => toast.error(err.message || 'Failed to fetch images'),
+        onError: (err) => toast.error(err?.response?.data?.message || 'Failed to fetch images'),
     });
 
     const uploadImage = useMutation({
@@ -31,7 +31,7 @@ export const useImages = () => {
             imagesQuery.refetch();
             toast.success('Image uploaded');
         },
-        onError: (err) => toast.error(err.message || 'Upload failed'),
+        onError: (err) => toast.error(err?.response?.data?.message || 'Upload failed'),
     });
 
     const deleteImage = useMutation({
@@ -41,7 +41,7 @@ export const useImages = () => {
             queryClient.invalidateQueries(['images']);
             toast.success('Image deleted');
         },
-        onError: err => toast.error(err.message || 'Delete failed'),
+        onError: err => toast.error(err?.response?.data?.message || 'Delete failed'),
     });
 
     return {

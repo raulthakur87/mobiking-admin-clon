@@ -12,7 +12,7 @@ export const useTotalOrders = () => {
         },
         staleTime: 20 * 1000,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch data');
+            toast.error(err?.response?.data?.message || 'Failed to fetch data');
         },
     });
 };
@@ -27,7 +27,7 @@ export const useTotalCustomers = () => {
         },
         staleTime: 20 * 1000,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch data');
+            toast.error(err?.response?.data?.message || 'Failed to fetch data');
         },
     });
 };
@@ -42,7 +42,7 @@ export const useTotalSales = () => {
         },
         staleTime: 5 * 60 * 1000, // 5 mins (optional)
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch data');
+            toast.error(err?.response?.data?.message || 'Failed to fetch data');
         },
     });
 };
@@ -61,7 +61,7 @@ export const useSalesOfOneDay = (startDate, endDate) => {
         staleTime: 5 * 60 * 1000,
         onError: (err) => {
             console.log(err)
-            toast.error(err.message)
+            toast.error(err?.response?.data?.message)
         }
     })
 }
@@ -80,7 +80,7 @@ export const useSalesByFilterDates = (startDate, endDate) => {
         staleTime: 5 * 60 * 1000,
         onError: (err) => {
             console.log(err)
-            toast.error(err.message)
+            toast.error(err?.response?.data?.message)
         }
     })
 }
@@ -99,7 +99,7 @@ export const useCustomerCount = (startDate, endDate) => {
         staleTime: 60 * 1000,
         onError: (err) => {
             console.log(err)
-            toast.error(err.message)
+            toast.error(err?.response?.data?.message)
         }
     })
 }
@@ -118,7 +118,7 @@ export const useOrderCount = (startDate, endDate) => {
         staleTime: 60 * 1000,
         onError: (err) => {
             console.log(err)
-            toast.error(err.message)
+            toast.error(err?.response?.data?.message)
         }
     })
 }
@@ -137,7 +137,7 @@ export const useFilteredOrderCount = (startDate, endDate) => {
         staleTime: 60 * 1000,
         onError: (err) => {
             console.log(err)
-            toast.error(err.message)
+            toast.error(err?.response?.data?.message)
         }
     })
 }

@@ -19,7 +19,7 @@ export const useHome = () => {
         queryKey: ['home'],
         queryFn: () => api.get('/home').then(res => res.data),
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch Home Layout');
+            toast.error(err?.response?.data?.message || 'Failed to fetch Home Layout');
         }
     })
 
@@ -30,7 +30,7 @@ export const useHome = () => {
             toast.success('Home updated successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to update home');
+            toast.error(err?.response?.data?.message || 'Failed to update home');
         }
     })
 

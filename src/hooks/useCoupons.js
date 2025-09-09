@@ -26,7 +26,7 @@ export const useCoupons = () => {
             queryFn: () => api.get('/coupon/paginated', { params: filteredParams }).then(res => res.data),
             staleTime: 1000 * 60 * 5,
             onError: (err) => {
-                toast.error(err.message || 'Failed to fetch coupons');
+                toast.error(err?.response?.data?.message || 'Failed to fetch coupons');
             }
         });
     }
@@ -39,7 +39,7 @@ export const useCoupons = () => {
             toast.success('Coupon created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create category');
+            toast.error(err?.response?.data?.message || 'Failed to create category');
         }
     });
 
@@ -51,7 +51,7 @@ export const useCoupons = () => {
             toast.success('Coupon updated successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to update Coupon');
+            toast.error(err?.response?.data?.message || 'Failed to update Coupon');
         }
     });
 
@@ -63,7 +63,7 @@ export const useCoupons = () => {
             toast.success('Coupon deleted successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to delete Coupon');
+            toast.error(err?.response?.data?.message || 'Failed to delete Coupon');
         }
     });
 

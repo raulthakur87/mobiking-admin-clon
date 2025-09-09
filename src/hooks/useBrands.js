@@ -22,7 +22,7 @@ export const useBrands = () => {
         queryFn: () => api.get('/brands').then(res => res.data),
         staleTime: 1000 * 60 * 5,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch brands');
+            toast.error(err?.response?.data?.message || 'Failed to fetch brands');
         }
     });
 
@@ -34,7 +34,7 @@ export const useBrands = () => {
             toast.success('Brand created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create brand');
+            toast.error(err?.response?.data?.message || 'Failed to create brand');
         }
     });
 
@@ -46,7 +46,7 @@ export const useBrands = () => {
             toast.success('Brand updated successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to update Brand');
+            toast.error(err?.response?.data?.message || 'Failed to update Brand');
         }
     });
 
@@ -59,7 +59,7 @@ export const useBrands = () => {
     //         toast.success('Brand deleted successfully');
     //     },
     //     onError: (err) => {
-    //         toast.error(err.message || 'Failed to delete Brand');
+    //         toast.error(err?.response?.data?.message || 'Failed to delete Brand');
     //     }
     // });
 

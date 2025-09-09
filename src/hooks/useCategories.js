@@ -23,7 +23,7 @@ export const useCategories = () => {
         queryFn: () => api.get('/categories').then(res => res.data),
         staleTime: 1000 * 60 * 5, // 5 minutes cache
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch categories');
+            toast.error(err?.response?.data?.message || 'Failed to fetch categories');
         }
     });
 
@@ -36,7 +36,7 @@ export const useCategories = () => {
             toast.success('Category created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create category');
+            toast.error(err?.response?.data?.message || 'Failed to create category');
         }
     });
 
@@ -49,7 +49,7 @@ export const useCategories = () => {
             toast.success('Category updated successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to update Category');
+            toast.error(err?.response?.data?.message || 'Failed to update Category');
         }
     });
 
@@ -62,7 +62,7 @@ export const useCategories = () => {
             toast.success('Category deleted successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to delete Category');
+            toast.error(err?.response?.data?.message || 'Failed to delete Category');
         }
     });
 

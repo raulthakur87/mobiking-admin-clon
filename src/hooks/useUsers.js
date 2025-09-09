@@ -27,7 +27,7 @@ export const useUsers = () => {
         enabled: canView,
         staleTime: 1000 * 60 * 5,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch users');
+            toast.error(err?.response?.data?.message || 'Failed to fetch users');
         },
         onSettled: () => {
             queryClient.invalidateQueries(['users']);
@@ -40,7 +40,7 @@ export const useUsers = () => {
         queryFn: () => api.get(`/users/role/user`).then(res => res.data),
         enabled: canView,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch users');
+            toast.error(err?.response?.data?.message || 'Failed to fetch users');
         },
     });
 
@@ -52,7 +52,7 @@ export const useUsers = () => {
         enabled: canView,
         staleTime: 1000 * 60 * 5,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch employees');
+            toast.error(err?.response?.data?.message || 'Failed to fetch employees');
         },
         onSettled: () => {
             queryClient.invalidateQueries(['employees']);
@@ -68,7 +68,7 @@ export const useUsers = () => {
             toast.success('User created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create User');
+            toast.error(err?.response?.data?.message || 'Failed to create User');
         }
     });
 
@@ -81,7 +81,7 @@ export const useUsers = () => {
             toast.success('User updated successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to update User');
+            toast.error(err?.response?.data?.message || 'Failed to update User');
         }
     });
 
@@ -94,7 +94,7 @@ export const useUsers = () => {
             toast.success('User deleted successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to delete User');
+            toast.error(err?.response?.data?.message || 'Failed to delete User');
         }
     });
 
@@ -120,7 +120,7 @@ export const useUsers = () => {
             toast.success('Customer created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create customer');
+            toast.error(err?.response?.data?.message || 'Failed to create customer');
         }
     });
 
@@ -140,7 +140,7 @@ export const useUsers = () => {
             },
             staleTime: 1000 * 60 * 5,
             onError: (err) => {
-                toast.error(err.message || "Failed to fetch User");
+                toast.error(err?.response?.data?.message || "Failed to fetch User");
             },
         });
 

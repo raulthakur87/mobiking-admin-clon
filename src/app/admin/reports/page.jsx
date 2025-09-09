@@ -145,7 +145,7 @@ export default function Page() {
                 }
             </div>
 
-            <Card>
+            <Card className={'shadow-none border-2'}>
                 <CardHeader>
                     <CardTitle>Report Configuration</CardTitle>
                     <p className="text-sm text-muted-foreground">

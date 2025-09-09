@@ -146,7 +146,7 @@ export const useProducts = () => {
     //         toast.success('Product deleted successfully');
     //     },
     //     onError: (err) => {
-    //         toast.error(err.message || 'Failed to delete Product');
+    //         toast.error(err?.response?.data?.message || 'Failed to delete Product');
     //     }
     // });
 

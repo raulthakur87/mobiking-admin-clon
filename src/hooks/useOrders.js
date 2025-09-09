@@ -57,7 +57,7 @@ export const useOrders = () => {
   //   queryKey: ["orders", "all"],
   //   queryFn: () => api.get("/orders").then((res) => res.data),
   //   staleTime: 1000 * 60 * 5,
-  //   onError: (err) => toast.error(err.message || "Failed to fetch orders"),
+  //   onError: (err) => toast.error(err?.response?.data?.message || "Failed to fetch orders"),
   // });
 
   // get orders by date
@@ -122,7 +122,7 @@ export const useOrders = () => {
             return Array.isArray(res.data) ? res.data : res.data.data;
           }),
       onError: (err) => {
-        toast.error(err.message || "Failed to fetch orders");
+        toast.error(err?.response?.data?.message || "Failed to fetch orders");
         console.log(err);
       },
     });
@@ -137,7 +137,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err.message || "Failed to accept order"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to accept order"),
   });
 
   const rejectOrder = useMutation({
@@ -148,7 +148,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err.message || "Failed to reject order"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to reject order"),
   });
 
   const holdOrder = useMutation({
@@ -159,7 +159,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err.message || "Failed to hold order"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to hold order"),
   });
 
   const cancelOrder = useMutation({
@@ -170,7 +170,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err.message || "Failed to cancel order"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to cancel order"),
   });
 
   const rejectCancelRequest = useMutation({
@@ -181,7 +181,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err.message || "Failed to reject cancel request"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to reject cancel request"),
   });
 
   const returnOrder = useMutation({
@@ -192,7 +192,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err.message || "Failed to return order"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to return order"),
   });
 
   const rejectReturnRequest = useMutation({
@@ -203,7 +203,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err.message || "Failed to reject return request"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to reject return request"),
   });
 
   const createPosOrder = useMutation({
@@ -214,7 +214,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["productsPagination"] });
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to create order");
+      toast.error(err?.response?.data?.message || "Failed to create order");
       console.error(err);
     },
   });
@@ -227,7 +227,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["productsPagination"] });
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to create order");
+      toast.error(err?.response?.data?.message || "Failed to create order");
       console.error(err);
     },
   });
@@ -239,7 +239,7 @@ export const useOrders = () => {
       toast.success("Link sent successfully.");
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to send payment link");
+      toast.error(err?.response?.data?.message || "Failed to send payment link");
       console.log(err);
     },
   });
@@ -272,7 +272,7 @@ export const useOrders = () => {
       },
       staleTime: 1000 * 60 * 5,
       onError: (err) => {
-        toast.error(err.message || "Failed to fetch Order");
+        toast.error(err?.response?.data?.message || "Failed to fetch Order");
       },
     });
 
@@ -284,7 +284,7 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to update order");
+      toast.error(err?.response?.data?.message || "Failed to update order");
       console.error(err);
     },
   });

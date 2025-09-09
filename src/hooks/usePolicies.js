@@ -19,7 +19,7 @@ export const usePolicies = () => {
         enabled: canView,
         queryFn: () => api.get('/policy').then(res => res.data),
         onError: (err) => {
-            toast.error(err.message || 'Error in loading data');
+            toast.error(err?.response?.data?.message || 'Error in loading data');
         }
     })
 
@@ -30,7 +30,7 @@ export const usePolicies = () => {
             toast.success('Policy created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create Policy');
+            toast.error(err?.response?.data?.message || 'Failed to create Policy');
         }
     })
 
@@ -41,7 +41,7 @@ export const usePolicies = () => {
             toast.success('Policy updated successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to update Policy');
+            toast.error(err?.response?.data?.message || 'Failed to update Policy');
         }
     })
 

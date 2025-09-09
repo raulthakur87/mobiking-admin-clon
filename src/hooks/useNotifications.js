@@ -20,7 +20,7 @@ export const useNotifications = () => {
         queryFn: () => api.get('/notifications').then(res => res.data),
         staleTime: 1000 * 60 * 5, // 5 minutes cache
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch notifications');
+            toast.error(err?.response?.data?.message || 'Failed to fetch notifications');
         }
     });
 
@@ -32,7 +32,7 @@ export const useNotifications = () => {
             toast.success('Notification created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create category');
+            toast.error(err?.response?.data?.message || 'Failed to create category');
         }
     });
 
@@ -44,7 +44,7 @@ export const useNotifications = () => {
             toast.success('Notification deleted successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to delete Notification');
+            toast.error(err?.response?.data?.message || 'Failed to delete Notification');
         }
     });
 

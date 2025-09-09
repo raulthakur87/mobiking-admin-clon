@@ -19,7 +19,7 @@ export const useReports = () => {
             toast.success("Report generated successfully.")
         },
         onError: (err) => {
-            toast.error(err.message || "Failed to generate report")
+            toast.error(err?.response?.data?.message || "Failed to generate report")
         },
     })
 

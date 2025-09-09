@@ -20,7 +20,7 @@ export const useQueries = () => {
         queryFn: () => api.get('/queries').then(res => res.data),
         staleTime: 1000 * 60,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch queries');
+            toast.error(err?.response?.data?.message || 'Failed to fetch queries');
         }
     });
 
@@ -36,7 +36,7 @@ export const useQueries = () => {
                 }),
         staleTime: 1000 * 60 * 5,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch orders');
+            toast.error(err?.response?.data?.message || 'Failed to fetch orders');
             console.log(err)
         }
     });
@@ -48,7 +48,7 @@ export const useQueries = () => {
             toast.success("Queries Assigned Successfully")
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to assign queries');
+            toast.error(err?.response?.data?.message || 'Failed to assign queries');
         }
     })
 
@@ -59,7 +59,7 @@ export const useQueries = () => {
             toast.success("Reply sent successfully")
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to send reply.');
+            toast.error(err?.response?.data?.message || 'Failed to send reply.');
         }
     })
 
@@ -70,7 +70,7 @@ export const useQueries = () => {
             toast.success("Query Close successfully")
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to Close Query.');
+            toast.error(err?.response?.data?.message || 'Failed to Close Query.');
         }
     })
 

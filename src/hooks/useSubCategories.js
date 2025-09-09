@@ -21,7 +21,7 @@ export const useSubCategories = () => {
         queryFn: () => api.get('/categories/subCategories').then(res => res.data),
         staleTime: 1000 * 60 * 5, // 5 minutes cache
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch subCategories');
+            toast.error(err?.response?.data?.message || 'Failed to fetch subCategories');
         }
     });
 
@@ -39,7 +39,7 @@ export const useSubCategories = () => {
         },
         staleTime: 1000 * 60 * 5,
         onError: (err) => {
-            toast.error(err.message || 'Failed to fetch service');
+            toast.error(err?.response?.data?.message || 'Failed to fetch service');
         }
     });
 
@@ -53,7 +53,7 @@ export const useSubCategories = () => {
             toast.success('Sub Category created successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to create sub category');
+            toast.error(err?.response?.data?.message || 'Failed to create sub category');
         }
     });
 
@@ -67,7 +67,7 @@ export const useSubCategories = () => {
         },
         onError: (err) => {
             console.log(err)
-            toast.error(err.message || 'Failed to update Category');
+            toast.error(err?.response?.data?.message || 'Failed to update Category');
         }
     });
 
@@ -80,7 +80,7 @@ export const useSubCategories = () => {
         },
         onError: (err) => {
             console.log(err)
-            toast.error(err.message || 'Failed to update status');
+            toast.error(err?.response?.data?.message || 'Failed to update status');
         }
     });
 
@@ -93,7 +93,7 @@ export const useSubCategories = () => {
             toast.success('Sub Category deleted successfully');
         },
         onError: (err) => {
-            toast.error(err.message || 'Failed to delete Category');
+            toast.error(err?.response?.data?.message || 'Failed to delete Category');
         }
     });
 
