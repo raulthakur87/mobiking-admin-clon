@@ -5,3 +5,8 @@ export const IMAGES = {
     AVATAR: "/lawyer1.png",
     LAWYWER_LOGO: '/LawyerIcon.png'
 }
+
+const method = ["COD", "Online", "Cash", "UPI"];
+const paymentStatus = ['pending', 'paid'];
+const type = ['regular', 'app&pos', 'web&pos', 'app', 'web', 'pos', 'abandoned']
+const status = ["New", "Accepted", "Rejected", "Shipped", "Delivered", "Cancelled", "Returned", "Replaced", "Hold"]

@@ -24,10 +24,10 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import NotAuthorizedPage from "@/components/notAuthorized"
+import PCard from "@/components/custom/PCard"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
 
 // Zod schema
 const reportSchema = z.object({
@@ -40,6 +40,12 @@ const reportSchema = z.object({
         "User",
     ]),
     columns: z.array(z.string()).min(1, "At least one column is required"),
+    method: z.array(z.string()).optional(),
+    paymentStatus: z.array(z.string()).optional(),
+    status: z.array(z.string()).optional(),
+    type: z.string().optional(),
+    startDate: z.string().optional(),
+    endDate: z.string().optional(),
 })
 
 // All possible fields per model
@@ -80,6 +86,16 @@ const columnOptions = {
     ],
 }
 
+const method = ["COD", "Online", "Cash", "UPI"];
+const paymentStatus = ['Pending', 'Paid'];
+const type = ['regular', 'app&pos', 'web&pos', 'app', 'web', 'pos', 'abandoned']
+const status = ["New", "Accepted", "Rejected", "Shipped", "Delivered", "Cancelled", "Returned", "Replaced", "Hold"]
+
+const formatDate = (date) => {
+    if (!date) return undefined
+    return date.toISOString().split("T")[0] // "2025-01-01"
+}
+
 export default function Page() {
     const { reportMutation, permissions: {
         canView,
@@ -91,7 +107,11 @@ export default function Page() {
     const form = useForm({
         resolver: zodResolver(reportSchema),
         mode: "onSubmit",
-        defaultValues: { model: "User", columns: [] },
+        defaultValues: {
+            model: "User",
+            columns: [],
+            method: [],
+        },
     })
     const { control, watch, setValue, handleSubmit, formState: { errors } } = form
     const selectedModel = watch("model")
@@ -121,9 +141,19 @@ export default function Page() {
         setSelectAll(!selectAll)
     }
 
+    const toggleArrayValue = (fieldName, value) => {
+        const current = form.getValues(fieldName) || []
+        const next = current.includes(value)
+            ? current.filter(v => v !== value)
+            : [...current, value]
+        setValue(fieldName, next)
+    }
+
     const onSubmit = async (values) => {
+        // console.log(values)
         const res = await reportMutation.mutateAsync(values)
         const data = res?.data?.data || []
+        console.log(data)
         exportToExcel(values.columns, data, `${values.model}-report.xlsx`)
     }
 
@@ -145,23 +175,17 @@ export default function Page() {
                 }
             </div>
 
-            <Card className={'shadow-none border-2'}>
-                <CardHeader>
-                    <CardTitle>Report Configuration</CardTitle>
-                    <p className="text-sm text-muted-foreground">
-                        Select data model and columns to include in your report
-                    </p>
-                </CardHeader>
-                <CardContent>
-                    <Form {...form}>
-                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-                            {/* Model Selection */}
+            <div>
+                <Form {...form}>
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
+                        {/* Model Selection */}
+                        <PCard>
                             <FormField
                                 control={control}
                                 name="model"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Data Model</FormLabel>
+                                        <FormLabel className={'font-bold'}>Module</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <FormControl>
                                                 <SelectTrigger className="w-full">
@@ -180,17 +204,17 @@ export default function Page() {
                                     </FormItem>
                                 )}
                             />
+                        </PCard>
 
-                            <Separator />
-
-                            {/* Columns Selection */}
+                        {/* Columns Selection */}
+                        <PCard>
                             <FormField
                                 control={control}
                                 name="columns"
                                 render={() => (
                                     <FormItem>
                                         <div className="flex justify-between items-center mb-4">
-                                            <FormLabel>Columns to Include</FormLabel>
+                                            <FormLabel className={'font-bold'}>Columns</FormLabel>
                                             <Button
                                                 type="button"
                                                 variant="outline"
@@ -211,7 +235,7 @@ export default function Page() {
                                                     />
                                                     <label
                                                         htmlFor={column}
-                                                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                                        className="text-sm capitalize font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                                                     >
                                                         {column}
                                                     </label>
@@ -224,7 +248,7 @@ export default function Page() {
                                                 {errors.columns.message}
                                             </p>
                                         )}
-
+                                        {/* 
                                         <div className="mt-4">
                                             <FormLabel>Selected Columns:</FormLabel>
                                             <div className="flex flex-wrap gap-2 mt-2">
@@ -236,15 +260,201 @@ export default function Page() {
                                                     <span className="text-muted-foreground text-sm">No columns selected</span>
                                                 )}
                                             </div>
-                                        </div>
+                                        </div> */}
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
-                        </form>
-                    </Form>
-                </CardContent>
-            </Card>
+                        </PCard>
+
+                        {selectedModel === "Order" && (
+                            <>
+                                {/* Date Range */}
+                                <PCard>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {/* Start Date */}
+                                        <FormField
+                                            control={control}
+                                            name="startDate"
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-col">
+                                                    <FormLabel className="font-bold">From Date</FormLabel>
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <FormControl>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    className={`w-full pl-3 text-left font-normal ${!field.value && "text-muted-foreground"
+                                                                        }`}
+                                                                >
+                                                                    {field.value || "Pick a date"}
+                                                                </Button>
+                                                            </FormControl>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent align="start" className="p-0">
+                                                            <Calendar
+                                                                mode="single"
+                                                                selected={field.value ? new Date(field.value) : undefined}
+                                                                onSelect={(date) => field.onChange(formatDate(date))}
+                                                                initialFocus
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        {/* End Date */}
+                                        <FormField
+                                            control={control}
+                                            name="endDate"
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-col">
+                                                    <FormLabel className="font-bold">To Date</FormLabel>
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <FormControl>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    className={`w-full pl-3 text-left font-normal ${!field.value && "text-muted-foreground"
+                                                                        }`}
+                                                                >
+                                                                    {field.value || "Pick a date"}
+                                                                </Button>
+                                                            </FormControl>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent align="start" className="p-0">
+                                                            <Calendar
+                                                                mode="single"
+                                                                selected={field.value ? new Date(field.value) : undefined}
+                                                                onSelect={(date) => field.onChange(formatDate(date))}
+                                                                initialFocus
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                </PCard>
+
+                                {/* Order Type */}
+                                <PCard>
+                                    <FormField
+                                        control={control}
+                                        name="type"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="font-bold">Order Type</FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="w-full">
+                                                            <SelectValue placeholder="Select an order type" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        {type.map((t) => (
+                                                            <SelectItem key={t} value={t} className={'capitalize'}>
+                                                                {t}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </PCard>
+
+                                {/* Methods */}
+                                <PCard>
+                                    <FormField
+                                        control={control}
+                                        name="method"
+                                        render={() => (
+                                            <FormItem>
+                                                <FormLabel className="font-bold">Methods</FormLabel>
+                                                <div className="grid grid-cols-1 capitalize sm:grid-cols-2 md:grid-cols-3 gap-4 p-2 border rounded-lg">
+                                                    {method.map((m) => (
+                                                        <div key={m} className="flex items-center space-x-2">
+                                                            <Checkbox
+                                                                id={`method-${m}`}
+                                                                checked={(watch("method") || []).includes(m)}
+                                                                onCheckedChange={() => toggleArrayValue("method", m)}
+                                                            />
+                                                            <label htmlFor={`method-${m}`} className="text-sm font-medium">
+                                                                {m}
+                                                            </label>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </FormItem>
+                                        )}
+                                    />
+                                </PCard>
+
+                                {/* Payment Status */}
+                                <PCard>
+                                    <FormField
+                                        control={control}
+                                        name="paymentStatus"
+                                        render={() => (
+                                            <FormItem>
+                                                <FormLabel className="font-bold">Payment Status</FormLabel>
+                                                <div className="grid grid-cols-1 capitalize sm:grid-cols-2 md:grid-cols-3 gap-4 p-2 border rounded-lg">
+                                                    {paymentStatus.map((p) => (
+                                                        <div key={p} className="flex items-center space-x-2">
+                                                            <Checkbox
+                                                                id={`payment-${p}`}
+                                                                checked={(watch("paymentStatus") || []).includes(p)}
+                                                                onCheckedChange={() => toggleArrayValue("paymentStatus", p)}
+                                                            />
+                                                            <label htmlFor={`payment-${p}`} className="text-sm font-medium">
+                                                                {p}
+                                                            </label>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </FormItem>
+                                        )}
+                                    />
+                                </PCard>
+
+                                {/* Order Status */}
+                                <PCard>
+                                    <FormField
+                                        control={control}
+                                        name="status"
+                                        render={() => (
+                                            <FormItem>
+                                                <FormLabel className="font-bold">Order Status</FormLabel>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-2 border rounded-lg">
+                                                    {status.map((s) => (
+                                                        <div key={s} className="flex items-center space-x-2">
+                                                            <Checkbox
+                                                                id={`status-${s}`}
+                                                                checked={(watch("status") || []).includes(s)}
+                                                                onCheckedChange={() => toggleArrayValue("status", s)}
+                                                            />
+                                                            <label htmlFor={`status-${s}`} className="text-sm font-medium capitalize">
+                                                                {s}
+                                                            </label>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </FormItem>
+                                        )}
+                                    />
+                                </PCard>
+                            </>
+                        )}
+
+                    </form>
+                </Form>
+            </div>
+            {/* </Card> */}
         </InnerDashboardLayout>
     )
 }
