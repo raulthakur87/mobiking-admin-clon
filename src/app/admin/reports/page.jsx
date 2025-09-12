@@ -93,7 +93,7 @@ const status = ["New", "Accepted", "Rejected", "Shipped", "Delivered", "Cancelle
 
 const formatDate = (date) => {
     if (!date) return undefined
-    return date.toISOString().split("T")[0] // "2025-01-01"
+    return date.toISOString().split("T")[0]
 }
 
 export default function Page() {
@@ -163,7 +163,7 @@ export default function Page() {
 
     return (
         <InnerDashboardLayout>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-3">
                 <h1 className="text-primary font-bold text-2xl">Generate Report</h1>
                 {canAdd &&
                     <LoaderButton
@@ -368,60 +368,61 @@ export default function Page() {
                                     />
                                 </PCard>
 
-                                {/* Methods */}
-                                <PCard>
-                                    <FormField
-                                        control={control}
-                                        name="method"
-                                        render={() => (
-                                            <FormItem>
-                                                <FormLabel className="font-bold">Methods</FormLabel>
-                                                <div className="grid grid-cols-1 capitalize sm:grid-cols-2 md:grid-cols-3 gap-4 p-2 border rounded-lg">
-                                                    {method.map((m) => (
-                                                        <div key={m} className="flex items-center space-x-2">
-                                                            <Checkbox
-                                                                id={`method-${m}`}
-                                                                checked={(watch("method") || []).includes(m)}
-                                                                onCheckedChange={() => toggleArrayValue("method", m)}
-                                                            />
-                                                            <label htmlFor={`method-${m}`} className="text-sm font-medium">
-                                                                {m}
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </FormItem>
-                                        )}
-                                    />
-                                </PCard>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                    {/* Methods */}
+                                    <PCard>
+                                        <FormField
+                                            control={control}
+                                            name="method"
+                                            render={() => (
+                                                <FormItem>
+                                                    <FormLabel className="font-bold">Methods</FormLabel>
+                                                    <div className="grid grid-cols-1 capitalize sm:grid-cols-2 md:grid-cols-3 gap-4 p-2 border rounded-lg">
+                                                        {method.map((m) => (
+                                                            <div key={m} className="flex items-center space-x-2">
+                                                                <Checkbox
+                                                                    id={`method-${m}`}
+                                                                    checked={(watch("method") || []).includes(m)}
+                                                                    onCheckedChange={() => toggleArrayValue("method", m)}
+                                                                />
+                                                                <label htmlFor={`method-${m}`} className="text-sm font-medium">
+                                                                    {m}
+                                                                </label>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </PCard>
 
-                                {/* Payment Status */}
-                                <PCard>
-                                    <FormField
-                                        control={control}
-                                        name="paymentStatus"
-                                        render={() => (
-                                            <FormItem>
-                                                <FormLabel className="font-bold">Payment Status</FormLabel>
-                                                <div className="grid grid-cols-1 capitalize sm:grid-cols-2 md:grid-cols-3 gap-4 p-2 border rounded-lg">
-                                                    {paymentStatus.map((p) => (
-                                                        <div key={p} className="flex items-center space-x-2">
-                                                            <Checkbox
-                                                                id={`payment-${p}`}
-                                                                checked={(watch("paymentStatus") || []).includes(p)}
-                                                                onCheckedChange={() => toggleArrayValue("paymentStatus", p)}
-                                                            />
-                                                            <label htmlFor={`payment-${p}`} className="text-sm font-medium">
-                                                                {p}
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </FormItem>
-                                        )}
-                                    />
-                                </PCard>
-
+                                    {/* Payment Status */}
+                                    <PCard>
+                                        <FormField
+                                            control={control}
+                                            name="paymentStatus"
+                                            render={() => (
+                                                <FormItem>
+                                                    <FormLabel className="font-bold">Payment Status</FormLabel>
+                                                    <div className="grid grid-cols-1 capitalize sm:grid-cols-2 md:grid-cols-3 gap-4 p-2 border rounded-lg">
+                                                        {paymentStatus.map((p) => (
+                                                            <div key={p} className="flex items-center space-x-2">
+                                                                <Checkbox
+                                                                    id={`payment-${p}`}
+                                                                    checked={(watch("paymentStatus") || []).includes(p)}
+                                                                    onCheckedChange={() => toggleArrayValue("paymentStatus", p)}
+                                                                />
+                                                                <label htmlFor={`payment-${p}`} className="text-sm font-medium">
+                                                                    {p}
+                                                                </label>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </PCard>
+                                </div>
                                 {/* Order Status */}
                                 <PCard>
                                     <FormField

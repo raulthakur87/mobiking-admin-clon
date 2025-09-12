@@ -31,7 +31,7 @@ function LayoutDashboard({ children }) {
                 <Sidebar isOpen={sidebarOpen} setIsSidebarOpen={setSidebarOpen} />
             </div>
 
-            <div className='bg-gray-100 grow h-screen overflow-auto' onClick={() => setSidebarOpen(false)}>
+            <div className="bg-gray-100 flex-1 min-h-0 overflow-auto" onClick={() => setSidebarOpen(false)}>
                 {children}
             </div>
         </main>

@@ -9,7 +9,6 @@ import { Toaster } from "react-hot-toast";
 import LayoutDashboard from "@/components/dashboard/LayoutDashboard";
 import { useAuthStore } from "@/store/useAuthStore";
 
-
 function getTokenExpiry(token) {
     try {
         const payloadBase64 = token.split(".")[1];

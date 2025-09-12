@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
         `}
       >
         {children}
-        <PushNotificationClient/>
+        <PushNotificationClient />
       </body>
     </html>
   )
