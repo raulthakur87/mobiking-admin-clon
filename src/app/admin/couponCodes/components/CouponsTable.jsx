@@ -69,6 +69,7 @@ export default function CouponsTable({
                         </TableRow>
                     </TableHeader>
 
+
                     <TableBody>
                         {coupons?.map((coupon, index) => (
                             <TableRow
