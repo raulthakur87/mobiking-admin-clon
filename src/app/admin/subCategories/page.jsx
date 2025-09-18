@@ -13,7 +13,7 @@ export default function Page() {
     // fetch categories query
     const { subCategoriesQuery, deleteSubCategory, permissions: { canView, canAdd, canEdit, canDelete } } = useSubCategories();
     const { categoriesQuery } = useCategories()
-    console.log(subCategoriesQuery.data)
+    // console.log(subCategoriesQuery)
     // destructure deleteSubCategory mutation
     const {
         mutateAsync: deleteSubCategoryAsync,

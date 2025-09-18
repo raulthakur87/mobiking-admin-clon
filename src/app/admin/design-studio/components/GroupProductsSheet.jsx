@@ -10,73 +10,61 @@ import {
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { useProducts } from '@/hooks/useProducts'
-import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-} from '@/components/ui/popover'
-import {
-    Command,
-    CommandInput,
-    CommandList,
-    CommandEmpty,
-    CommandItem,
-} from '@/components/ui/command'
 import { cn } from '@/lib/utils'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Plus, X } from 'lucide-react'
+import { Reorder } from 'framer-motion'
 
 function GroupProductsSheet({ open, onOpenChange, group, onProductsAdd, updatingProducts, updateProductsError }) {
     const { productsQuery, availableProductsQuery } = useProducts()
-    const allProducts = productsQuery?.data || []
+    const allProducts = availableProductsQuery?.data || productsQuery?.data || []
 
-    console.log(availableProductsQuery?.data)
+    const [searchTerm, setSearchTerm] = useState('')
+    const [selectedProducts, setSelectedProducts] = useState([]) // ids
+    const [visibleProducts, setVisibleProducts] = useState([]) // full product objects (orderable)
 
-    const [searchTerm, setSearchTerm] = useState('');
-    const [selectedProducts, setSelectedProducts] = useState([])
-    const [visibleProducts, setVisibleProducts] = useState([])
-
-    const filteredProducts = allProducts
-        .filter(p => p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) && p?.active && p?.totalStock > 0)
-
-    // Initialize local state whenever the sheet opens or the group changes
+    // normalize group products into objects when sheet opens or allProducts change
     useEffect(() => {
         if (!open) return
-        const ids = group?.products?.map(p => p._id || p) ?? []
+        const ids = (group?.products ?? []).map(p => (typeof p === 'string' ? p : (p._id || p)))
         setSelectedProducts(ids)
-        setVisibleProducts(group?.products ?? [])
-    }, [open, group])
 
-    const handleRemove = (productId) => {
-        setSelectedProducts(ids => ids.filter(id => id !== productId))
-        setVisibleProducts(list => list.filter(p => (p._id || p) !== productId))
+        // Map to product objects (if available), otherwise keep placeholder id object
+        const objs = ids.map(id => {
+            const found = allProducts.find(ap => (ap._id || ap) === id)
+            return found ? found : { _id: id } // fallback
+        })
+        setVisibleProducts(objs)
+    }, [open, group, allProducts])
+
+    // filtered left list (available products)
+    const filteredProducts = allProducts
+        .filter(p => p?.active && (p.totalStock ?? 0) > 0)
+        .filter(p => p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()))
+
+    const isSelected = (productId) => selectedProducts.includes(productId)
+
+    const addProduct = (product) => {
+        const id = product._id || product
+        if (isSelected(id)) return
+        setSelectedProducts(prev => [...prev, id])
+        setVisibleProducts(prev => [...prev, product])
     }
 
-    const handleToggle = (productId) => {
-        if (selectedProducts.includes(productId)) {
-            // remove
-            handleRemove(productId)
-        } else {
-            // add
-            const p = allProducts.find(x => x._id === productId)
-            if (!p) return
-            setSelectedProducts(ids => [...ids, productId])
-            setVisibleProducts(list => [...list, p])
-        }
+    const removeProductById = (productId) => {
+        setSelectedProducts(prev => prev.filter(id => id !== productId))
+        setVisibleProducts(prev => prev.filter(p => (p._id || p) !== productId))
     }
 
     const handleSave = async () => {
-
         const data = {
-            products: [...selectedProducts],
+            products: selectedProducts,
             groupId: group._id
         }
-
         try {
             await onProductsAdd(data)
             onOpenChange(false)
-
-        } catch (error) {
-            console.log(error)
+        } catch (err) {
+            console.log(err)
         }
         if (updateProductsError) {
             console.log(updateProductsError)
@@ -85,97 +73,163 @@ function GroupProductsSheet({ open, onOpenChange, group, onProductsAdd, updating
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="w-full md:min-w-xl overflow-y-auto pb-5">
-                <SheetHeader>
+            <SheetContent className="w-[95vw] md:min-w-[90vw] overflow-hidden pb-1 flex flex-col items-start justify-start gap-0">
+                <SheetHeader className={'pb-0'}>
                     <SheetTitle>{group?.name}</SheetTitle>
                     <SheetDescription>Add Products in Group</SheetDescription>
                 </SheetHeader>
 
-                <div className="space-y-4 px-4">
-                    <div className="space-y-3">
-                        <Label>Add Products</Label>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <div
-                                    className={cn(
-                                        "min-h-[44px] w-full flex flex-wrap items-center gap-1 px-3 py-2 border rounded-md cursor-pointer"
-                                    )}
-                                >
-                                    {selectedProducts.length === 0
-                                        ? <span className="text-gray-400">Select Products...</span>
-                                        : <span className="text-sm text-muted-foreground">
-                                            {selectedProducts.length} selected
-                                        </span>}
-                                </div>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-[300px] p-0" align="start">
-                                <Command>
-                                    <CommandInput
-                                        placeholder="Search products..."
-                                        onValueChange={setSearchTerm}
-                                    />
-                                    <CommandList>
-                                        <CommandEmpty>No products found.</CommandEmpty>
-                                        {filteredProducts.map(product => (
-                                            <CommandItem
-                                                key={product._id}
-                                                onSelect={() => handleToggle(product._id)}
-                                                className="cursor-pointer"
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedProducts.includes(product._id)}
-                                                    readOnly
-                                                    className="mr-2 h-4 w-4 text-indigo-600 rounded"
-                                                />
-                                                {product.fullName}
-                                            </CommandItem>
-                                        ))}
-                                    </CommandList>
-                                </Command>
-                            </PopoverContent>
-                        </Popover>
+                <div className="px-4 mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* LEFT: All available products */}
+                    <div className="border rounded-lg p-3 flex flex-col h-[88vh] overscroll-y-scroll bg-gray-100">
+                        <div className="flex items-center gap-2 mb-3">
+                            <Label className="min-w-0 flex-1">Search Products</Label>
+                            <input
+                                type="text"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Type to search..."
+                                className="border rounded px-2 py-1 w-full md:w-2/3 text-sm bg-white"
+                            />
+                        </div>
+
+                        <div className="flex-1 h-[70vh] overflow-auto">
+                            {filteredProducts.length === 0 && (
+                                <p className="text-sm text-gray-500">No products found.</p>
+                            )}
+
+                            <div className="grid grid-cols-2 gap-3">
+                                {filteredProducts.map(product => {
+                                    const id = product._id || product
+                                    const selected = isSelected(id)
+                                    return (
+                                        <div
+                                            key={id}
+                                            className={cn(
+                                                "flex gap-3 p-2 border rounded-md items-start bg-white",
+                                                selected ? "border-2 border-blue-400" : "border-gray-200"
+                                            )}
+                                        >
+                                            <img
+                                                src={product.images?.[0]}
+                                                alt={product.fullName}
+                                                className="w-16 h-16 object-cover rounded"
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-xs font-medium line-clamp-3">{product.fullName}</p>
+
+                                                <div className="mt-1 text-xs">
+                                                    {product.regularPrice ? (
+                                                        <span className="text-[11px] line-through mr-2">₹{product.regularPrice}</span>
+                                                    ) : null}
+                                                    <span className="text-[12px] font-semibold">
+                                                        ₹{product.sellingPrice && product.sellingPrice.length
+                                                            ? product.sellingPrice[product.sellingPrice.length - 1].price
+                                                            : product.basePrice ?? 'N/A'}
+                                                    </span>
+                                                </div>
+
+                                                <div className="mt-2 flex flex-wrap gap-1">
+                                                    {product.variants && typeof product.variants === 'object' && Object.keys(product.variants).slice(0, 3).map((v, idx) => (
+                                                        <span key={v + idx} className="text-[10px] px-2 py-0.5 border rounded-full">{v}</span>
+                                                    ))}
+                                                </div>
+
+                                                <p className="mt-2 text-[11px] text-muted-foreground">Stock: {product.totalStock ?? 0}</p>
+                                            </div>
+
+                                            <div className="shrink-0 self-center">
+                                                {!selected ? (
+                                                    <button
+                                                        onClick={() => addProduct(product)}
+                                                        className="p-1 rounded-full border hover:bg-gray-100"
+                                                        title="Add to group"
+                                                    >
+                                                        <Plus size={16} />
+                                                    </button>
+                                                ) : (
+                                                    <div className="text-[11px] px-2 py-1 text-center">Added</div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </div>
                     </div>
 
-                    {visibleProducts.length === 0 && (
-                        <p className="text-sm text-gray-500">No products in this group.</p>
-                    )}
-
-                    {visibleProducts.map(product => (
-                        <div
-                            key={product._id}
-                            className="border p-3 rounded-lg flex gap-4 items-center"
-                        >
-                            <img
-                                src={product.images?.[0]}
-                                alt={product.fullName}
-                                className="w-16 h-16 object-cover rounded"
-                            />
-                            <div className="flex-1">
-                                <p className="font-semibold text-sm">{product.fullName}</p>
-                                <p className="text-sm text-muted-foreground mt-1">
-                                    ₹{product.sellingPrice?.[product.sellingPrice.length - 1]?.price ?? 'N/A'}
-                                </p>
-                            </div>
-                            <Button
-                                variant="destructive"
-                                size="sm"
-                                onClick={() => handleRemove(product._id)}
-                            >
-                                Remove
+                    {/* RIGHT: Group products (orderable) */}
+                    <div className="relative border rounded-lg p-3 flex flex-col h-[88vh] overscroll-y-scroll bg-gray-100">
+                        {/* Static save button top-right */}
+                        <div className="absolute top-1 right-3">
+                            <Button onClick={handleSave} disabled={updatingProducts}>
+                                {updatingProducts ? <Loader2 className="animate-spin mr-2" /> : null}
+                                Save
                             </Button>
                         </div>
-                    ))}
-                </div>
 
-                {selectedProducts.length > 0 && (
-                    <div className="mt-6 px-4">
-                        <Button className="w-full" onClick={handleSave} disabled={updatingProducts}>
-                            {updatingProducts && <Loader2 className='animate-spin' />}
-                            Save Changes
-                        </Button>
+                        <div className="mb-5">
+                            <Label>Products in Group</Label>
+                        </div>
+
+                        <div className="flex-1 h-[70vh] overflow-auto">
+                            {visibleProducts.length === 0 && (
+                                <p className="text-sm text-gray-500">No products in this group.</p>
+                            )}
+
+                            <Reorder.Group axis="y" values={visibleProducts} onReorder={(items) => {
+                                setVisibleProducts(items)
+                                setSelectedProducts(items.map(it => it._id || it))
+                            }} className="space-y-3">
+                                {visibleProducts.map(product => {
+                                    const id = product._id || product
+                                    return (
+                                        <Reorder.Item key={id} value={product} className="cursor-grab">
+                                            <div className="flex gap-3 p-2 border rounded-md items-start bg-white">
+                                                <img
+                                                    src={product.images?.[0]}
+                                                    alt={product.fullName}
+                                                    className="w-16 h-16 object-cover rounded"
+                                                />
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-xs font-medium line-clamp-3">{product.fullName}</p>
+                                                    <div className="mt-1 text-xs">
+                                                        {product.regularPrice ? (
+                                                            <span className="text-[11px] line-through mr-2">₹{product.regularPrice}</span>
+                                                        ) : null}
+                                                        <span className="text-[12px] font-semibold">
+                                                            ₹{product.sellingPrice && product.sellingPrice.length
+                                                                ? product.sellingPrice[product.sellingPrice.length - 1].price
+                                                                : product.basePrice ?? 'N/A'}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="mt-2 flex flex-wrap gap-1">
+                                                        {product.variants && typeof product.variants === 'object' && Object.keys(product.variants).slice(0, 3).map((v, idx) => (
+                                                            <span key={v + idx} className="text-[10px] px-2 py-0.5 border rounded-full">{v}</span>
+                                                        ))}
+                                                    </div>
+
+                                                    <p className="mt-2 text-[11px] text-muted-foreground">Stock: {product.totalStock ?? 0}</p>
+                                                </div>
+
+                                                <div className="shrink-0 self-center">
+                                                    <button
+                                                        onClick={() => removeProductById(id)}
+                                                        className="p-1 rounded-full border hover:bg-gray-100"
+                                                        title="Remove from group"
+                                                    >
+                                                        <X size={16} />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Reorder.Item>
+                                    )
+                                })}
+                            </Reorder.Group>
+                        </div>
                     </div>
-                )}
+                </div>
             </SheetContent>
         </Sheet>
     )

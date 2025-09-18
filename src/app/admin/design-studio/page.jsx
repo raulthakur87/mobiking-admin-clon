@@ -43,7 +43,7 @@ function page() {
         mutateAsync: updateProductsInGroupAsync,
         isPending: updatingProducts,
         error: updateProductsError,
-    } = updateProductsInGroup;
+    } = updateProductsInGroup;  
 
     // console.log(groupsQuery.data)
 

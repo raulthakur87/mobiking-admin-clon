@@ -45,10 +45,11 @@ export default function CategoryTable({
                                 {/* SVG Icon */}
                                 <TableCell>
                                     <div
-                                        className="w-10 h-10"
+                                        className="w-10 h-10 flex items-center justify-center overflow-hidden [&>svg]:w-full [&>svg]:h-full"
                                         dangerouslySetInnerHTML={{ __html: cat.icon }}
                                     />
                                 </TableCell>
+
 
                                 {/* Upper Banner */}
                                 <TableCell>
