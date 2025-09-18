@@ -39,7 +39,7 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
 
     function formatDateTimeLocal(date) {
         const d = new Date(date);
-        d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); // shift to local time
+        // d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); // shift to local time
         return d.toISOString().slice(0, 16);
     }
 
@@ -51,12 +51,15 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
                 percent: selectedCoupon.percent,
                 startDate: formatDateTimeLocal(selectedCoupon.startDate),
                 endDate: formatDateTimeLocal(selectedCoupon.endDate)
+                // startDate: new Date(selectedCoupon.startDate),
+                // endDate: new Date(selectedCoupon.endDate)
             })
         }
     }, [selectedCoupon, form])
 
     const onSubmit = async (values) => {
         try {
+            console.log(values)
             if (selectedCoupon.code) {
                 // editing
                 await updateCoupon.mutateAsync({ id: selectedCoupon._id, ...values })

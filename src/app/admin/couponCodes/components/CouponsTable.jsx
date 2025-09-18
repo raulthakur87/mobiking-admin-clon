@@ -9,6 +9,7 @@ import Loader from '@/components/Loader';
 // import DeleteConfirmationDialog from './DeleteConfirmationDialog ';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
+import { formatInTimeZone } from "date-fns-tz";
 import DeleteConfirmationDialog from './DeleteConfirmationDialog ';
 
 export default function CouponsTable({
@@ -24,6 +25,16 @@ export default function CouponsTable({
     onUpdate
 }) {
     const [deletingId, setDeletingId] = useState(null);
+
+    function formatDateParts(date) {
+        // const d = new Date(date);
+        // d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); // shift to local
+
+        return {
+            date: formatInTimeZone(date, "UTC", "dd MMM yyyy"),   // e.g. "18 Sep 2025"
+            time: formatInTimeZone(date, "UTC", "HH:mm")        // e.g. "01:45 PM"
+        };
+    }
 
     const handleDeleteClick = (id) => {
         setDeletingId(id);
@@ -50,8 +61,8 @@ export default function CouponsTable({
                         <TableRow className="bg-gray-50 ">
                             <TableHead className="w-[50px]">#</TableHead>
                             <TableHead className="">Coupon Code</TableHead>
-                            <TableHead className="">Percent (%)</TableHead>
                             <TableHead className="">Max Value (₹)</TableHead>
+                            <TableHead className="">Percent (%)</TableHead>
                             <TableHead className="">Start Date</TableHead>
                             <TableHead className="">End Date</TableHead>
                             <TableHead className="text-center">Actions</TableHead>
@@ -87,20 +98,20 @@ export default function CouponsTable({
                                 {/* start date */}
                                 <TableCell className="">
                                     <p>
-                                        {format(coupon?.startDate, 'dd MMM, yyyy')}
+                                        {formatDateParts(coupon?.startDate)?.date}
                                     </p>
                                     <p className='text-gray-500'>
-                                        {format(coupon?.startDate, 'hh:mm a')}
+                                        {formatDateParts(coupon?.startDate)?.time}
                                     </p>
                                 </TableCell>
 
                                 {/* end date */}
                                 <TableCell className="">
                                     <p>
-                                        {format(coupon?.endDate, 'dd MMM yyyy')}
+                                        {formatDateParts(coupon?.endDate)?.date}
                                     </p>
                                     <p className='text-gray-500'>
-                                        {format(coupon?.endDate, 'hh:mm a')}
+                                        {formatDateParts(coupon?.endDate)?.time}
                                     </p>
                                 </TableCell>
 
