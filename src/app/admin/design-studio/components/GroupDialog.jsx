@@ -72,7 +72,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                 backgroundColor: "#ffffff"
             });
         }
-    }, [selectedGroup, reset]);
+    }, [selectedGroup, reset, open]);
 
     // console.log(selectedGroup)
 
