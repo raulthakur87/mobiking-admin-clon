@@ -200,7 +200,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                 name="banner"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Group Banner (720w * 256h)<span className="text-red-500"> *</span></FormLabel>
+                                        <FormLabel>Group Banner (1920px * 600px)<span className="text-red-500"> *</span></FormLabel>
 
                                         {!field.value ? (
                                             <div
