@@ -27,12 +27,12 @@ export default function CouponsTable({
     const [deletingId, setDeletingId] = useState(null);
 
     function formatDateParts(date) {
-        // const d = new Date(date);
-        // d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); // shift to local
+        const d = new Date(date);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); // shift to local
 
         return {
-            date: formatInTimeZone(date, "UTC", "dd MMM yyyy"),   // e.g. "18 Sep 2025"
-            time: formatInTimeZone(date, "UTC", "HH:mm")        // e.g. "01:45 PM"
+            date: formatInTimeZone(d, "UTC", "dd MMM yyyy"),   // e.g. "18 Sep 2025"
+            time: formatInTimeZone(d, "UTC", "HH:mm")        // e.g. "01:45 PM"
         };
     }
 

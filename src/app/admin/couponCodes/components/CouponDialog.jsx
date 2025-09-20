@@ -14,6 +14,7 @@ import LoaderButton from "@/components/custom/LoaderButton"
 import { Form } from "@/components/ui/form"
 import FormInputField from "@/components/custom/FormInputField"
 import { useCoupons } from "@/hooks/useCoupons"
+import moment from "moment-timezone";
 
 const formSchema = z.object({
     code: z.string().min(1, "Code is required"),
@@ -37,9 +38,18 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
         }
     })
 
+    // Converts a local IST date string (e.g. "2025-09-19T11:54")
+    // into UTC ISO string (e.g. "2025-09-19T06:24:00.000Z")
+    function istToUTC(dateStr) {
+        return moment
+            .tz(dateStr, "YYYY-MM-DDTHH:mm", "Asia/Kolkata")
+            .utc()
+            .toISOString();
+    }
+
     function formatDateTimeLocal(date) {
         const d = new Date(date);
-        // d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); // shift to local time
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); // shift to local time
         return d.toISOString().slice(0, 16);
     }
 
@@ -54,12 +64,19 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
                 // startDate: new Date(selectedCoupon.startDate),
                 // endDate: new Date(selectedCoupon.endDate)
             })
+        } else {
         }
     }, [selectedCoupon, form])
 
     const onSubmit = async (values) => {
         try {
-            console.log(values)
+            console.log("Before", values)
+            values = {
+                ...values,
+                startDate: istToUTC(values?.startDate),
+                endDate: istToUTC(values?.endDate)
+            }
+            console.log("After", values)
             if (selectedCoupon.code) {
                 // editing
                 await updateCoupon.mutateAsync({ id: selectedCoupon._id, ...values })

@@ -42,7 +42,7 @@ export const useProducts = () => {
 
         return useQuery({
             queryKey: ['productsPagination', filteredParams],
-            queryFn: () => api.get(`/products/all/paginated`, { params: filteredParams, }).then((res) => res.data.data),
+            queryFn: () => api.get(`/products/admin/paginated`, { params: filteredParams, }).then((res) => res.data.data),
             keepPreviousData: true,
             staleTime: 1000 * 60 * 5,
             onError: (err) => {
