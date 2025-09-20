@@ -25,6 +25,8 @@ import { uploadImage } from '@/lib/services/uploadImage';
 import MiniLoaderButton from '@/components/custom/MiniLoaderButton';
 import BrandDialog from '../../brands/components/BrandDialog';
 import { useBrands } from '@/hooks/useBrands';
+import { Reorder } from "framer-motion";
+import { uploadImage2 } from '@/lib/services/uploadImage2';
 
 const formSchema = z.object({
     brandId: z.string().optional(),
@@ -538,35 +540,30 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                             accept="image/*"
                                             multiple
                                             className="hidden"
-                                            ref={fileInput => (form.fileInputRef = fileInput)}
+                                            ref={(fileInput) => (form.fileInputRef = fileInput)}
                                             onChange={async (e) => {
                                                 const files = e.target.files;
                                                 if (!files || files.length === 0) return;
 
-                                                const toastId = toast.loading('Uploading images...');
-
+                                                const toastId = toast.loading("Uploading images...");
                                                 const urls = [];
+
                                                 for (let file of files) {
-                                                    const reader = new FileReader();
-                                                    const result = await new Promise((resolve, reject) => {
-                                                        reader.onloadend = () => resolve(reader.result);
-                                                        reader.onerror = reject;
-                                                        reader.readAsDataURL(file);
-                                                    });
                                                     try {
-                                                        const url = await uploadImage(result);
+                                                        const url = await uploadImage2(file); // ✅ direct file pass
                                                         urls.push(url);
                                                     } catch (err) {
-                                                        console.error('Image upload failed:', err);
+                                                        console.error("Image upload failed:", err);
                                                     }
                                                 }
 
                                                 const existing = form.getValues("images") || [];
-                                                form.setValue("images", [...existing, ...urls], { shouldValidate: true });
-                                                toast.success('Images uploaded', { id: toastId });
+                                                form.setValue("images", [...existing, ...urls], {
+                                                    shouldValidate: true,
+                                                });
 
-                                                // Reset input
-                                                e.target.value = '';
+                                                toast.success("Images uploaded", { id: toastId });
+                                                e.target.value = ""; // reset input
                                             }}
                                         />
 
@@ -579,13 +576,21 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                             Upload Images
                                         </Button>
 
-                                        {/* Image Preview Grid */}
+                                        {/* Image Preview with Reorder */}
                                         {images.length > 0 ? (
-                                            <div className="mt-4 flex flex-wrap gap-3">
+                                            <Reorder.Group
+                                                axis="x"
+                                                values={images}
+                                                onReorder={(newOrder) =>
+                                                    form.setValue("images", newOrder, { shouldValidate: true })
+                                                }
+                                                className="mt-4 flex flex-wrap gap-3"
+                                            >
                                                 {images.map((url, idx) => (
-                                                    <div
-                                                        key={idx}
-                                                        className="relative border rounded-lg overflow-hidden group"
+                                                    <Reorder.Item
+                                                        key={url}
+                                                        value={url}
+                                                        className="relative border rounded-lg overflow-hidden group cursor-grab"
                                                     >
                                                         <Image
                                                             src={url}
@@ -602,19 +607,22 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                                                 form.setValue("images", updated, { shouldValidate: true });
                                                             }}
                                                             className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-md 
-                                hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+                  hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
                                                         >
                                                             <X size={16} />
                                                         </button>
-                                                    </div>
+                                                    </Reorder.Item>
                                                 ))}
-                                            </div>
+                                            </Reorder.Group>
                                         ) : (
-                                            <div className="text-gray-500 italic mt-3 border-gray-600 text-center py-8 px-3 rounded-sm border-dashed border">No images yet</div>
+                                            <div className="text-gray-500 italic mt-3 border-gray-600 text-center py-8 px-3 rounded-sm border-dashed border">
+                                                No images yet
+                                            </div>
                                         )}
                                     </FormItem>
                                 )}
                             />
+
 
                             {/* Keywords */}
                             <FormField
