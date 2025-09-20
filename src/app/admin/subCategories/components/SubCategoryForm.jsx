@@ -19,13 +19,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import ImageSelector from "@/components/ImageSelector";
 import { useCategories } from '@/hooks/useCategories';
 import PCard from '@/components/custom/PCard';
 import LoaderButton from '@/components/custom/LoaderButton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast, Toaster } from 'sonner';
-import { uploadImage } from '@/lib/services/uploadImage';
+import { uploadImage2 } from '@/lib/services/uploadImage2';
 
 const formSchema = z.object({
     name: z.string().min(1, "Name is required"),
@@ -95,67 +94,46 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
 
     const photos = watch("photos") || [];
     const [photosDialogOpen, setPhotosDialogOpen] = useState(false);
-    // console.log(photos)
-
-    // const upperBanner = watch('upperBanner')
-    // const [upperDialog, setUpperDialog] = useState(false)
 
     const upperInputRef = useRef(null)
     const onUpperClick = () => upperInputRef.current?.click();
 
-    // const lowerBanner = watch('lowerBanner')
-    // const [lowerDialog, setLowerDialog] = useState(false)
-
-    const lowerInputRef = useRef(null)
-
     // 1. trigger native picker
+    const lowerInputRef = useRef(null)
     const onLowerClick = () => lowerInputRef.current?.click()
 
     // 2. handle file selection + upload
     const onLowerChange = async (e) => {
-        const file = e.target.files?.[0]
-        if (!file) return
+        const file = e.target.files?.[0];
+        if (!file) return;
 
-        const toastId = toast.loading('Uploading...')
-        // Optional: you can show a spinner here
-        const reader = new FileReader()
-        reader.onloadend = async () => {
-            try {
-                const url = await uploadImage(reader.result)
-                setValue('lowerBanner', url, { shouldValidate: true })
-                toast.success('Image Uploaded', { id: toastId })
-            } catch (err) {
-                console.error(err)
-                toast.error('Error', { id: toastId })
-            }
+        const toastId = toast.loading("Uploading...");
+        try {
+            const url = await uploadImage2(file);
+            setValue("lowerBanner", url, { shouldValidate: true });
+            toast.success("Image uploaded", { id: toastId });
+        } catch (err) {
+            toast.error("Upload failed", { id: toastId });
         }
-        reader.readAsDataURL(file)
-    }
+    };
 
     const onUpperChange = async (e) => {
-        const file = e.target.files?.[0]
-        if (!file) return
+        const file = e.target.files?.[0];
+        if (!file) return;
 
-        const toastId = toast.loading('Uploading...')
-        const reader = new FileReader()
-        reader.onloadend = async () => {
-            try {
-                const url = await uploadImage(reader.result)
-                setValue('upperBanner', url, { shouldValidate: true })
-                toast.success('Image Uploaded', { id: toastId })
-            } catch (err) {
-                console.error(err)
-                toast.error('Error' + err, { id: toastId })
-            }
+        const toastId = toast.loading("Uploading...");
+        try {
+            const url = await uploadImage2(file);
+            setValue("upperBanner", url, { shouldValidate: true });
+            toast.success("Image uploaded", { id: toastId });
+        } catch (err) {
+            toast.error("Upload failed", { id: toastId });
         }
-        reader.readAsDataURL(file)
-    }
+    };
 
     if (error) {
         console.log(error)
     }
-
-    // console.log(categoriesQuery.data.data)
 
     return (
 
@@ -415,7 +393,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                     <FormItem>
                                         <FormLabel>Upper Banner<span className="text-red-500">*</span></FormLabel>
 
-                                        {/* 3. on click, open file picker */}
                                         {!field.value ? (
                                             <div
                                                 className="border-2 border-dashed border-gray-300 rounded-lg mt-3 h-36 flex flex-col items-center justify-center cursor-pointer"
@@ -436,7 +413,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
 
                                         )}
 
-                                        {/* change button also triggers picker */}
                                         {field.value && (
                                             <Button
                                                 type="button"
@@ -453,8 +429,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                 )}
                             />
                         </PCard>
-
-
                         <input
                             type="file"
                             accept="image/*,.gif"
@@ -463,7 +437,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                             onChange={onLowerChange}
                         />
                         <PCard>
-                            {/* Lower Banner */}
                             <FormField
                                 control={control}
                                 name="lowerBanner"
@@ -471,7 +444,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                     <FormItem>
                                         <FormLabel>Lower Banner<span className="text-red-500">*</span></FormLabel>
 
-                                        {/* 3. on click, open file picker */}
                                         {!field.value ? (
                                             <div
                                                 className="border-2 border-dashed border-gray-300 rounded-lg mt-3 h-36 flex flex-col items-center justify-center cursor-pointer"
@@ -492,7 +464,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
 
                                         )}
 
-                                        {/* change button also triggers picker */}
                                         {field.value && (
                                             <Button
                                                 type="button"
@@ -508,7 +479,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                     </FormItem>
                                 )}
                             />
-
                         </PCard>
                     </div>
                     <div className='flex items-end justify-end mt-3'>
@@ -521,24 +491,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                     </div>
                 </form>
             </Form>
-
-            {/* <ImageSelector
-                open={upperDialog}
-                onOpenChange={setUpperDialog}
-                setImage={(url) => {
-                    setValue("upperBanner", url, { shouldValidate: true });
-                    setUpperDialog(false);
-                }}
-            /> */}
-
-            {/* <ImageSelector
-                open={lowerDialog}
-                onOpenChange={setLowerDialog}
-                setImage={(url) => {
-                    setValue("lowerBanner", url, { shouldValidate: true });
-                    setLowerDialog(false);
-                }}
-            /> */}
 
             <MultiImageSelector
                 open={photosDialogOpen}

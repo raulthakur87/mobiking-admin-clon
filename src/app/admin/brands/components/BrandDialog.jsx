@@ -18,6 +18,7 @@ import Image from "next/image";
 import { Switch } from "@/components/ui/switch";
 import { uploadImage } from "@/lib/services/uploadImage";
 import toast from "react-hot-toast";
+import { uploadImage2 } from "@/lib/services/uploadImage2";
 
 export default function BrandDialog({
     open,
@@ -65,21 +66,17 @@ export default function BrandDialog({
         if (!file) return;
 
         const toastId = toast.loading('Uploading...')
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-            try {
-                setIsUploading(true);
-                const imageUrl = await uploadImage(reader.result);
-                setImage(imageUrl);
-                toast.success('Image uploaded', { id: toastId });
-            } catch (err) {
-                console.error(err);
-                toast.error('Upload failed', { id: toastId });
-            } finally {
-                setIsUploading(false);
-            }
-        };
-        reader.readAsDataURL(file);
+        try {
+            setIsUploading(true);
+            const imageUrl = await uploadImage2(file);
+            setImage(imageUrl);
+            toast.success('Image uploaded', { id: toastId });
+        } catch (err) {
+            console.error(err);
+            toast.error('Upload failed', { id: toastId });
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     const handleImageClick = () => {

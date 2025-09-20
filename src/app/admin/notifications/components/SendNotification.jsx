@@ -1,7 +1,10 @@
 "use client"
 
 import {
-    Dialog, DialogContent, DialogHeader, DialogTitle
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -10,9 +13,10 @@ import { useForm } from "react-hook-form"
 import { Form, FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form"
 import { useState } from "react"
 import LoaderButton from "@/components/custom/LoaderButton"
-import ImageSelector from "@/components/ImageSelector"
 import axios from "axios"
 import { useNotifications } from "@/hooks/useNotifications"
+import toast from "react-hot-toast"
+import { uploadImage2 } from "@/lib/services/uploadImage2"
 
 export default function SendNotification({ open, onOpenChange }) {
     const { createNotification } = useNotifications()
@@ -27,24 +31,21 @@ export default function SendNotification({ open, onOpenChange }) {
         },
     })
 
-    const { watch, setValue, reset } = form;
-
+    const { watch, setValue, reset } = form
     const image = watch("image")
-    const [imagePicker, setImagePicker] = useState(false)
 
     const onSubmit = async (values) => {
         console.log("Sending Notification:", values)
         setSending(true)
         try {
-            const abc = {...values,}
-            const res = axios.post('/api/send-notification', values)
-            await createNotification.mutateAsync(abc)
+            const res = await axios.post("/api/send-notification", values)
+            await createNotification.mutateAsync(values)
             console.log(res)
             onOpenChange(false)
             reset({})
         } catch (error) {
             console.log(error)
-        }finally{
+        } finally {
             setSending(false)
         }
     }
@@ -78,23 +79,45 @@ export default function SendNotification({ open, onOpenChange }) {
                                 <FormItem>
                                     <FormLabel>Message or body</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Write your notification message..." rows={5} {...field} />
+                                        <Textarea
+                                            placeholder="Write your notification message..."
+                                            rows={5}
+                                            {...field}
+                                        />
                                     </FormControl>
                                 </FormItem>
                             )}
                         />
 
                         <div className="space-y-1">
-                            <Label className={'mb-2'}>Upload image (optional)</Label>
+                            <Label className={"mb-2"}>Upload image (optional)</Label>
                             {!image ? (
-                                <div
-                                    className="h-36 border-2 border-dashed border-gray-400 rounded-md flex items-center justify-center cursor-pointer relative"
-                                    onClick={() => setImagePicker(true)}
-                                >
+                                <div className="h-36 border-2 border-dashed border-gray-400 rounded-md flex flex-col items-center justify-center cursor-pointer relative">
                                     <p className="text-center text-sm text-muted-foreground">
-                                        Click to upload image<br />
+                                        Click below to upload image
+                                        <br />
                                         Recommended size: 1280x536, max 1MB
                                     </p>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="absolute inset-0 opacity-0 cursor-pointer"
+                                        onChange={async (e) => {
+                                            const file = e.target.files?.[0]
+                                            if (!file) return
+                                            try {
+                                                const toastId = toast.loading("Uploading image...")
+                                                const url = await uploadImage2(file)
+                                                setValue("image", url, { shouldValidate: true })
+                                                toast.success("Image uploaded", { id: toastId })
+                                            } catch (err) {
+                                                console.error(err)
+                                                toast.error("Upload failed")
+                                            } finally {
+                                                e.target.value = ""
+                                            }
+                                        }}
+                                    />
                                 </div>
                             ) : (
                                 <div className="relative">
@@ -129,22 +152,14 @@ export default function SendNotification({ open, onOpenChange }) {
                         />
 
                         <LoaderButton
-                        loading={createNotification.isPending || sending}
-                         type="submit" 
-                         className="w-full"
-                         >
+                            loading={createNotification.isPending || sending}
+                            type="submit"
+                            className="w-full"
+                        >
                             Send Notification
                         </LoaderButton>
                     </form>
                 </Form>
-                <ImageSelector
-                    onOpenChange={setImagePicker}
-                    open={imagePicker}
-                    setImage={(url) => {
-                        setValue("image", url, { shouldValidate: true });
-                        setImagePicker(false);
-                    }}
-                />
             </DialogContent>
         </Dialog>
     )

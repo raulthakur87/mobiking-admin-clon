@@ -1,5 +1,5 @@
 import React, { useRef } from 'react'
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
@@ -7,11 +7,11 @@ import { Input } from "@/components/ui/input";
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, X } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
-import { uploadImage } from '@/lib/services/uploadImage';
 import { useSubCategories } from '@/hooks/useSubCategories';
+import { uploadImage2 } from '@/lib/services/uploadImage2';
 
 const formSchema = z.object({
     name: z.string().min(1, "Name is required"),
@@ -84,20 +84,15 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
         if (!file) return
 
         const toastId = toast.loading('Uploading...')
-        const reader = new FileReader()
-        reader.onloadend = async () => {
-            try {
-                const url = await uploadImage(reader.result)
-                setValue('banner', url, { shouldValidate: true })
-                toast.success('Banner Uploaded', { id: toastId })
-            } catch (err) {
-                console.error(err)
-                toast.error('Error uploading banner', { id: toastId })
-            }
+        try {
+            const url = await uploadImage2(file)
+            setValue('banner', url, { shouldValidate: true })
+            toast.success('Banner Uploaded', { id: toastId })
+        } catch (err) {
+            console.error(err)
+            toast.error('Error uploading banner', { id: toastId })
         }
-        reader.readAsDataURL(file)
     }
-
 
     // get current selected IDs
     const selectedIds = watch('categories') || [];

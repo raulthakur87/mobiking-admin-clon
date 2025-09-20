@@ -4,7 +4,6 @@ export async function uploadImage(dataUrl) {
   try {
     const res = await axios.post('/api/images', { image: dataUrl });
 
-    // Axios doesn't have `res.ok` — check status code instead
     if (res.status !== 200) {
       console.error('Upload failed with status:', res.status);
       throw new Error('Image upload failed');
