@@ -97,11 +97,11 @@ export function OrderViewDialog({ order, children }) {
                             {(order.items || []).map((it, i) => (
                                 <TableRow key={i}>
                                     <TableCell>{i + 1}</TableCell>
-                                    <TableCell><p className='max-w-40 text-wrap'>{safe(it.productId?.name)}</p></TableCell>
-                                    <TableCell>{safe(it.variantName)}</TableCell>
-                                    <TableCell>{safe(it.quantity)}</TableCell>
+                                    <TableCell><p className='max-w-40 text-wrap'>{safe(it.productId?.fullName)}</p></TableCell>
+                                    <TableCell>{safe(it?.variantName)}</TableCell>
+                                    <TableCell>{safe(it?.quantity)}</TableCell>
                                     <TableCell>{it.price != null ? `₹${it.price}` : '-'}</TableCell>
-                                    <TableCell>{it.price != null && it.quantity != null ? `₹${(it.price * it.quantity).toFixed(2)}` : '-'}</TableCell>
+                                    <TableCell>{it.price != null && it.quantity != null ? `₹${(it?.price * it.quantity).toFixed(2)}` : '-'}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>

@@ -92,44 +92,44 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
     }, [defaultValues, reset])
 
 
-    const photos = watch("photos") || [];
-    const [photosDialogOpen, setPhotosDialogOpen] = useState(false);
+        const photos = watch("photos") || [];
+        const [photosDialogOpen, setPhotosDialogOpen] = useState(false);
 
-    const upperInputRef = useRef(null)
-    const onUpperClick = () => upperInputRef.current?.click();
+        const upperInputRef = useRef(null)
+        const onUpperClick = () => upperInputRef.current?.click();
 
-    // 1. trigger native picker
-    const lowerInputRef = useRef(null)
-    const onLowerClick = () => lowerInputRef.current?.click()
+        // 1. trigger native picker
+        const lowerInputRef = useRef(null)
+        const onLowerClick = () => lowerInputRef.current?.click()
 
-    // 2. handle file selection + upload
-    const onLowerChange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+        // 2. handle file selection + upload
+        const onLowerChange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
 
-        const toastId = toast.loading("Uploading...");
-        try {
-            const url = await uploadImage2(file);
-            setValue("lowerBanner", url, { shouldValidate: true });
-            toast.success("Image uploaded", { id: toastId });
-        } catch (err) {
-            toast.error("Upload failed", { id: toastId });
-        }
-    };
+            const toastId = toast.loading("Uploading...");
+            try {
+                const url = await uploadImage2(file);
+                setValue("lowerBanner", url, { shouldValidate: true });
+                toast.success("Image uploaded", { id: toastId });
+            } catch (err) {
+                toast.error("Upload failed", { id: toastId });
+            }
+        };
 
-    const onUpperChange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+        const onUpperChange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
 
-        const toastId = toast.loading("Uploading...");
-        try {
-            const url = await uploadImage2(file);
-            setValue("upperBanner", url, { shouldValidate: true });
-            toast.success("Image uploaded", { id: toastId });
-        } catch (err) {
-            toast.error("Upload failed", { id: toastId });
-        }
-    };
+            const toastId = toast.loading("Uploading...");
+            try {
+                const url = await uploadImage2(file);
+                setValue("upperBanner", url, { shouldValidate: true });
+                toast.success("Image uploaded", { id: toastId });
+            } catch (err) {
+                toast.error("Upload failed", { id: toastId });
+            }
+        };
 
     if (error) {
         console.log(error)
