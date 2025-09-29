@@ -12,17 +12,19 @@ import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { useSubCategories } from '@/hooks/useSubCategories';
 import { uploadImage2 } from '@/lib/services/uploadImage2';
+import { useCategories } from '@/hooks/useCategories';
 
 const formSchema = z.object({
     name: z.string().min(1, "Name is required"),
     sequenceNo: z.number().optional(),
     active: z.boolean(),
     isBannerVisble: z.boolean(),
-    bannerLink: z.string().optional(), // <-- already present in schema
+    bannerLink: z.string().optional(),
     isBackgroundColorVisible: z.boolean(),
     banner: z.string().nullable(),
     backgroundColor: z.string().optional(),
     categories: z.array(z.string()).nullable(),
+    parentCategories: z.array(z.string()).nullable(),
 });
 
 function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, isSubmitting, error, }) {
@@ -30,7 +32,12 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
     const { subCategoriesQuery } = useSubCategories();
     const subCategoriesData = subCategoriesQuery?.data?.data || [];
 
+    const { categoriesQuery } = useCategories();
+    const categoriesRaw = categoriesQuery?.data?.data || [];
+    const categoriesData = categoriesRaw?.filter(i => i.active === true)
+
     const initialCategories = selectedGroup?.categories?.map(s => s._id)
+    const initialParentCategories = selectedGroup?.parentCategories?.map(s => s._id)
 
     const form = useForm({
         resolver: zodResolver(formSchema),
@@ -45,6 +52,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
             isBackgroundColorVisible: false,
             backgroundColor: "#ffffff",
             categories: initialCategories ?? [],
+            parentCategories: initialParentCategories ?? [],
         }
     });
     const { watch, setValue, control, reset } = form;
@@ -61,6 +69,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                 isBackgroundColorVisible: selectedGroup.isBackgroundColorVisible,
                 backgroundColor: selectedGroup?.backgroundColor || "#ffffff",
                 categories: initialCategories ?? [],
+                parentCategories: initialParentCategories ?? [],
             });
         } else {
             reset({
@@ -73,6 +82,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                 isBackgroundColorVisible: false,
                 backgroundColor: "#ffffff",
                 categories: [],
+                parentCategories: [],
             });
         }
     }, [selectedGroup, reset, open]);
@@ -96,6 +106,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
     }
 
     const selectedIds = watch('categories') || [];
+    const selectedParentIds = watch('parentCategories') || [];
 
     async function onSubmit(values) {
         if (selectedGroup) {
@@ -301,7 +312,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Sub-Categories</FormLabel>
-                                        <FormDescription>Select all that apply</FormDescription>
+                                        <FormDescription className={'-mt-2'}>Select all that apply</FormDescription>
                                         <FormControl>
                                             <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 border rounded">
                                                 {subCategoriesData.map(sub => (
@@ -334,7 +345,45 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                 )}
                             />
 
-
+                            {/* parent categories */}
+                            <FormField
+                                control={control}
+                                name="parentCategories"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Parent Categories</FormLabel>
+                                        <FormDescription className={'-mt-2'}>Categories to show under this group.</FormDescription>
+                                        <FormControl>
+                                            <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 border rounded">
+                                                {categoriesData.map(sub => (
+                                                    <label key={sub._id} className="flex items-center space-x-2">
+                                                        <input
+                                                            type="checkbox"
+                                                            value={sub._id}
+                                                            checked={selectedParentIds.includes(sub._id)}
+                                                            onChange={e => {
+                                                                const checked = e.target.checked;
+                                                                if (checked) {
+                                                                    setValue('parentCategories', [...selectedParentIds, sub._id], { shouldDirty: true });
+                                                                } else {
+                                                                    setValue(
+                                                                        'parentCategories',
+                                                                        selectedParentIds.filter(id => id !== sub._id),
+                                                                        { shouldDirty: true }
+                                                                    );
+                                                                }
+                                                            }}
+                                                            className="w-4 h-4"
+                                                        />
+                                                        <span>{sub.name}</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                             <DialogFooter>
                                 <Button type="submit" disabled={isSubmitting}>
                                     {isSubmitting && <Loader2 className="animate-spin mr-1" />}
