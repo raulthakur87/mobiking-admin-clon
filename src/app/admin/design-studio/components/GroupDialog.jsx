@@ -18,6 +18,7 @@ const formSchema = z.object({
     sequenceNo: z.number().optional(),
     active: z.boolean(),
     isBannerVisble: z.boolean(),
+    bannerLink: z.string().optional(), // <-- already present in schema
     isBackgroundColorVisible: z.boolean(),
     banner: z.string().nullable(),
     backgroundColor: z.string().optional(),
@@ -29,9 +30,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
     const { subCategoriesQuery } = useSubCategories();
     const subCategoriesData = subCategoriesQuery?.data?.data || [];
 
-    // console.log(subCategoriesData)
     const initialCategories = selectedGroup?.categories?.map(s => s._id)
-    // console.log(initialCategories)
 
     const form = useForm({
         resolver: zodResolver(formSchema),
@@ -41,10 +40,11 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
             sequenceNo: 0,
             active: true,
             banner: "",
+            bannerLink: "", // <-- default
             isBannerVisble: false,
             isBackgroundColorVisible: false,
             backgroundColor: "#ffffff",
-            categories: initialCategories ?? [],   // ← initialize
+            categories: initialCategories ?? [],
         }
     });
     const { watch, setValue, control, reset } = form;
@@ -56,10 +56,11 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                 sequenceNo: selectedGroup.sequenceNo,
                 active: selectedGroup.active,
                 banner: selectedGroup.banner,
+                bannerLink: selectedGroup.bannerLink || "", // <-- reset value from selectedGroup
                 isBannerVisble: selectedGroup.isBannerVisble,
                 isBackgroundColorVisible: selectedGroup.isBackgroundColorVisible,
                 backgroundColor: selectedGroup?.backgroundColor || "#ffffff",
-                categories: initialCategories ?? [],   // ← reset here too
+                categories: initialCategories ?? [],
             });
         } else {
             reset({
@@ -67,14 +68,14 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                 sequenceNo: 0,
                 active: true,
                 banner: "",
+                bannerLink: "", // <-- reset default for new
                 isBannerVisble: false,
                 isBackgroundColorVisible: false,
-                backgroundColor: "#ffffff"
+                backgroundColor: "#ffffff",
+                categories: [],
             });
         }
     }, [selectedGroup, reset, open]);
-
-    // console.log(selectedGroup)
 
     const bannerRef = useRef(null)
     const onBannerClick = () => bannerRef.current?.click()
@@ -94,9 +95,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
         }
     }
 
-    // get current selected IDs
     const selectedIds = watch('categories') || [];
-    // console.log('selected ids', selectedIds)
 
     async function onSubmit(values) {
         if (selectedGroup) {
@@ -234,6 +233,25 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                 )}
                             />
 
+                            {/* Banner Link (new field right after banner upload) */}
+                            <FormField
+                                control={control}
+                                name="bannerLink"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Banner Link</FormLabel>
+                                        <FormDescription className={'-mt-2'}>Optional: add a URL where the banner should link to.</FormDescription>
+                                        <FormControl>
+                                            <Input
+                                                placeholder="https://example.com/product-page"
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
                             {/* Background color */}
                             <FormField
                                 control={form.control}
@@ -282,7 +300,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                 name="categories"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Sub‑Categories</FormLabel>
+                                        <FormLabel>Sub-Categories</FormLabel>
                                         <FormDescription>Select all that apply</FormDescription>
                                         <FormControl>
                                             <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 border rounded">
@@ -291,7 +309,6 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                                         <input
                                                             type="checkbox"
                                                             value={sub._id}
-                                                            // {...field}
                                                             checked={selectedIds.includes(sub._id)}
                                                             onChange={e => {
                                                                 const checked = e.target.checked;

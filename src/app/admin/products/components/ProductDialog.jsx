@@ -550,7 +550,7 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
 
                                                 for (let file of files) {
                                                     try {
-                                                        const url = await uploadImage2(file); // ✅ direct file pass
+                                                        const url = await uploadImage2(file); 
                                                         urls.push(url);
                                                     } catch (err) {
                                                         console.error("Image upload failed:", err);
