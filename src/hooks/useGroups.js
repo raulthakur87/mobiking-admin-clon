@@ -121,21 +121,20 @@ export const useGroups = () => {
     })
 
     // Delete Group mutation
-    // const deleteGroup = useMutation({
-    //     mutationFn: (id) => api.delete(`/groups/${id}`),
-    //     enabled: canDelete,
-    //     onSuccess: () => {
-    //         queryClient.invalidateQueries(['groups']);
-    //         toast.success('Group deleted successfully');
-    //     },
-    //     onError: (err) => {
-    //         toast.error(err?.response?.data?.message || 'Failed to delete Group');
-    //     }
-    // });
+    const deleteGroup = useMutation({
+        mutationFn: (id) => api.delete(`/groups/${id}`),
+        enabled: canDelete,
+        onSuccess: () => {
+            queryClient.invalidateQueries(['groups']);
+            toast.success('Group deleted successfully');
+        },
+        onError: (err) => {
+            toast.error(err?.response?.data?.message || 'Failed to delete Group');
+        }
+    });
 
     return {
-        groupsQuery, createGroup, updateGroup, updateProductsInGroup, updateGroupStatus, addProductInGroup, removeProductFromGroup,
-        // groupsQuery, deleteGroup, updateGroup, createGroup, getGroupQuery,
+        groupsQuery, createGroup,deleteGroup, updateGroup, updateProductsInGroup, updateGroupStatus, addProductInGroup, removeProductFromGroup,
         permissions: {
             canView,
             canAdd,

@@ -107,7 +107,6 @@ export default function GroupsTable({
                                                 try {
                                                     await updateGroupStatus.mutateAsync({ id: group._id, data: { active: checked } });
                                                 } catch (e) {
-                                                    // error toast is already handled in your mutation onError
                                                 } finally {
                                                     toast.dismiss(toastId);
                                                 }
@@ -122,7 +121,7 @@ export default function GroupsTable({
                                                 <Pencil size={16} />
                                             </Button>
                                         )}
-                                        {/* {canDelete && (
+                                     {canDelete && (
                                             <Button
                                                 size="icon"
                                                 variant="destructive"
@@ -130,7 +129,7 @@ export default function GroupsTable({
                                             >
                                                 <Trash size={16} />
                                             </Button>
-                                        )} */}
+                                        )} 
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -139,15 +138,15 @@ export default function GroupsTable({
                 </Table>
             </div>
 
-            {/* <DeleteConfirmationDialog
+           <DeleteConfirmationDialog
                 isOpen={!!deletingId}
                 onOpenChange={open => open || setDeletingId(null)}
                 onConfirm={handleDeleteConfirm}
                 isLoading={isDeleting}
                 error={deleteError}
                 title="Delete Group"
-                description="Are you sure you want to delete this Groups?"
-            /> */}
+                description="Are you sure you want to delete this Group?"
+            />
         </section>
     );
 }

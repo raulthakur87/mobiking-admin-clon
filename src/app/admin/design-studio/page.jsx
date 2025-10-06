@@ -12,12 +12,13 @@ import NotAuthorizedPage from '@/components/notAuthorized';
 
 function page() {
     const { productsQuery } = useProducts()
-    const { groupsQuery, createGroup, updateGroup, updateProductsInGroup, permissions: {
-        canView,
-        canAdd,
-        canEdit,
-        canDelete
-    } } = useGroups()
+    const { groupsQuery, createGroup, updateGroup, updateProductsInGroup, deleteGroup,
+        permissions: {
+            canView,
+            canAdd,
+            canEdit,
+            canDelete
+        } } = useGroups()
     const [selectedGroup, setSelectedGroup] = useState(null)
 
     const [prdouctsSheet, setPrdouctsSheet] = useState(false)
@@ -43,7 +44,16 @@ function page() {
         mutateAsync: updateProductsInGroupAsync,
         isPending: updatingProducts,
         error: updateProductsError,
-    } = updateProductsInGroup;  
+    } = updateProductsInGroup;
+
+    // delete group mutation
+    const {
+        mutateAsync: deleteGroupAsync,
+        isPending: isDeleting,
+        error: deleteError,
+        reset: resetDelete,
+    } = deleteGroup;
+
 
     // console.log(groupsQuery.data)
 
@@ -52,7 +62,7 @@ function page() {
     const handleAddClick = () => {
         resetCreate();
         resetUpdate();
-        // resetDelete();
+        resetDelete();
         setSelectedGroup(undefined)
         // setSelectedProduct(undefined);
         setIsDialogOpen(true);
@@ -61,6 +71,7 @@ function page() {
     const handleEditClick = (group) => {
         resetCreate();
         resetUpdate();
+        resetDelete();
         setIsDialogOpen(true);
         setSelectedGroup(group)
     }
@@ -68,7 +79,6 @@ function page() {
     if (!canView) {
         return <NotAuthorizedPage />
     }
-
 
     return (
         <InnerDashboardLayout>
@@ -91,7 +101,9 @@ function page() {
                 setPrdouctsSheet={setPrdouctsSheet}
                 canDelete={canDelete}
                 canEdit={canEdit}
-            // onDelete={}
+                onDelete={deleteGroupAsync}
+                isDeleting={isDeleting}
+                deleteError={deleteError}
             />
 
             <GroupDialog
