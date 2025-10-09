@@ -25,6 +25,7 @@ import LoaderButton from '@/components/custom/LoaderButton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast, Toaster } from 'sonner';
 import { uploadImage2 } from '@/lib/services/uploadImage2';
+import { Reorder } from 'framer-motion';
 
 const formSchema = z.object({
     name: z.string().min(1, "Name is required"),
@@ -32,14 +33,14 @@ const formSchema = z.object({
         message: "Slug cannot contain spaces",
     }),
     sequenceNo: z.number().optional(),
-    icon: z.string().min(1, "Icon is required"),
+    icon: z.string().optional(),
     active: z.boolean(),
     featured: z.boolean(),
     theme: z.enum(["light", "dark"]),
     categoryId: z.string().min(1, "Category is required"),
     photos: z.array(z.string()).optional().nullable(),
-    upperBanner: z.string().nullable(),
-    lowerBanner: z.string().nullable(),
+    upperBanner: z.string().optional().nullable(),
+    lowerBanner: z.string().optional().nullable(),
     deliveryCharge: z.coerce.number().optional(),
     minOrderAmount: z.coerce.number().optional(),
     minFreeDeliveryOrderAmount: z.coerce.number().optional(),
@@ -91,45 +92,42 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
         }
     }, [defaultValues, reset])
 
+    const photos = watch("photos") || [];
+    // const [photosDialogOpen, setPhotosDialogOpen] = useState(false);
 
-        const photos = watch("photos") || [];
-        const [photosDialogOpen, setPhotosDialogOpen] = useState(false);
+    const upperInputRef = useRef(null)
+    const onUpperClick = () => upperInputRef.current?.click();
 
-        const upperInputRef = useRef(null)
-        const onUpperClick = () => upperInputRef.current?.click();
+    const lowerInputRef = useRef(null)
+    const onLowerClick = () => lowerInputRef.current?.click()
 
-        // 1. trigger native picker
-        const lowerInputRef = useRef(null)
-        const onLowerClick = () => lowerInputRef.current?.click()
+    const onLowerChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
 
-        // 2. handle file selection + upload
-        const onLowerChange = async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
+        const toastId = toast.loading("Uploading...");
+        try {
+            const url = await uploadImage2(file);
+            setValue("lowerBanner", url, { shouldValidate: true });
+            toast.success("Image uploaded", { id: toastId });
+        } catch (err) {
+            toast.error("Upload failed", { id: toastId });
+        }
+    };
 
-            const toastId = toast.loading("Uploading...");
-            try {
-                const url = await uploadImage2(file);
-                setValue("lowerBanner", url, { shouldValidate: true });
-                toast.success("Image uploaded", { id: toastId });
-            } catch (err) {
-                toast.error("Upload failed", { id: toastId });
-            }
-        };
+    const onUpperChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
 
-        const onUpperChange = async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-
-            const toastId = toast.loading("Uploading...");
-            try {
-                const url = await uploadImage2(file);
-                setValue("upperBanner", url, { shouldValidate: true });
-                toast.success("Image uploaded", { id: toastId });
-            } catch (err) {
-                toast.error("Upload failed", { id: toastId });
-            }
-        };
+        const toastId = toast.loading("Uploading...");
+        try {
+            const url = await uploadImage2(file);
+            setValue("upperBanner", url, { shouldValidate: true });
+            toast.success("Image uploaded", { id: toastId });
+        } catch (err) {
+            toast.error("Upload failed", { id: toastId });
+        }
+    };
 
     if (error) {
         console.log(error)
@@ -215,6 +213,7 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                         </PCard>
 
                         <PCard>
+
                             {/* Icon */}
                             <FormField
                                 control={form.control}
@@ -329,6 +328,7 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                 )}
                             /> */}
                         {/* </PCard> */}
+
 
                         {/* <PCard>
                             <div className="flex flex-col">
@@ -480,6 +480,103 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                 )}
                             />
                         </PCard>
+
+                        <PCard>
+                            <FormField
+                                control={form.control}
+                                name="photos"
+                                render={() => (
+                                    <FormItem>
+                                        <FormLabel>Image (Aspect Ratio - 1:1)</FormLabel>
+
+                                        {/* Hidden File Input */}
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            ref={(fileInput) => (form.fileInputRef = fileInput)}
+                                            onChange={async (e) => {
+                                                const files = e.target.files;
+                                                if (!files || files.length === 0) return;
+
+                                                const toastId = toast.loading("Uploading image...");
+                                                const urls = [];
+
+                                                for (let file of files) {
+                                                    try {
+                                                        const url = await uploadImage2(file);
+                                                        urls.push(url);
+                                                    } catch (err) {
+                                                        console.error("Image upload failed:", err);
+                                                    }
+                                                }
+
+                                                const existing = form.getValues("photos") || [];
+                                                form.setValue("photos", [...urls], {
+                                                    shouldValidate: true,
+                                                });
+
+                                                toast.success("Image uploaded", { id: toastId });
+                                                e.target.value = ""; // reset input
+                                            }}
+                                        />
+
+                                        {/* Image Preview with Reorder */}
+                                        {photos.length > 0 ? (
+                                            <div className="mt-4 flex flex-wrap gap-3" >
+                                                {photos.map((url, idx) => (
+                                                    <div
+                                                        key={url}
+                                                        className="relative border rounded-lg overflow-hidden group cursor-grab"
+                                                    >
+                                                        <Image
+                                                            src={url}
+                                                            alt={`ss image ${idx + 1}`}
+                                                            width={800}
+                                                            height={800}
+                                                            className="object-cover h-60 w-full"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                const updated = [...photos];
+                                                                updated.splice(idx, 1);
+                                                                form.setValue("photos", updated, { shouldValidate: true });
+                                                            }}
+                                                            className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-md 
+                                          hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+                                                        >
+                                                            <X size={16} />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div
+                                                className="border-2 border-dashed border-gray-300 rounded-lg mt-3 h-36 flex flex-col items-center justify-center cursor-pointer"
+                                                onClick={() => form.fileInputRef?.click()}
+                                            >
+                                                <span className="text-gray-500">Sub Category Image Aspect Ratio - 1:1</span>
+                                                <p className="text-gray-500 text-xs">Max size - 5mb</p>
+                                            </div>
+                                        )}
+
+                                        {/* Upload Button */}
+                                        {photos.length > 0 &&
+                                            <Button
+                                                type="button"
+                                                onClick={() => form.fileInputRef?.click()}
+                                                className="mt-2 w-fit"
+                                            >
+                                                Change Image
+                                            </Button>
+                                        }
+
+                                    </FormItem>
+                                )}
+                            />
+
+                        </PCard>
                     </div>
                     <div className='flex items-end justify-end mt-3'>
                         <LoaderButton
@@ -492,7 +589,7 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                 </form>
             </Form>
 
-            <MultiImageSelector
+            {/* <MultiImageSelector
                 open={photosDialogOpen}
                 onOpenChange={setPhotosDialogOpen}
                 onChange={(newUrls) => {
@@ -500,7 +597,7 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                         shouldValidate: true,
                     });
                 }}
-            />
+            /> */}
             <Toaster position='top-right' richColors />
         </div>
     )

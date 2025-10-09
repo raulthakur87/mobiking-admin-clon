@@ -57,6 +57,8 @@ export default function CategoriesListView({
                         <TableHead className="text-center">#</TableHead>
                         <TableHead className="text-center">Image</TableHead>
                         <TableHead className="text-center">Name</TableHead>
+                        <TableHead className="text-center">Upper Banner</TableHead>
+                        <TableHead className="text-center">Lower Banner</TableHead>
                         <TableHead className="text-center">Parent Category</TableHead>
                         <TableHead className="text-center">Active</TableHead>
                         <TableHead className="text-center">Products</TableHead>
@@ -74,7 +76,32 @@ export default function CategoriesListView({
                             <TableCell className="py-1">
                                 <div className="flex items-center justify-center min-h-20">
                                     <Image
-                                        src={item.lowerBanner || '/not-found-img.webp'}
+                                        src={item?.photos[0] || '/not-found-img.webp'}
+                                        alt={item.name}
+                                        width={80}
+                                        height={80}
+                                        quality={100}
+                                        className="object-contain rounded-sm"
+                                    />
+                                </div>
+                            </TableCell>
+                            <TableCell className="text-center">{item.name}</TableCell>
+                            <TableCell className="py-1">
+                                <div className="flex items-center justify-center min-h-20">
+                                    <Image
+                                        src={item?.upperBanner || '/not-found-img-h.png'}
+                                        alt={item.name}
+                                        width={80}
+                                        height={80}
+                                        quality={100}
+                                        className="object-contain rounded-sm"
+                                    />
+                                </div>
+                            </TableCell>
+                            <TableCell className="py-1">
+                                <div className="flex items-center justify-center min-h-20">
+                                    <Image
+                                        src={item.lowerBanner || '/not-found-img-h.png'}
                                         alt={item.name}
                                         width={80}
                                         height={80}
@@ -84,7 +111,6 @@ export default function CategoriesListView({
                                 </div>
                             </TableCell>
 
-                            <TableCell className="text-center">{item.name}</TableCell>
                             <TableCell className="text-center">{item.parentCategory?.name}</TableCell>
 
                             <TableCell className="text-center">
