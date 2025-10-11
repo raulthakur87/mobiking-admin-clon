@@ -43,7 +43,7 @@ export default function CancelOrdersTable({ error, orders = [], canEditCancel })
         )
     }
 
-    if (orders.length === 0) {
+    if (orders?.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center py-12 bg-white border">
                 <HeadphoneOff className="w-12 h-12 text-gray-400" />
@@ -79,12 +79,12 @@ export default function CancelOrdersTable({ error, orders = [], canEditCancel })
                 </TableHeader>
                 <TableBody className={' scrollbar-hide'}>
                     <AnimatePresence mode="wait">
-                        {orders.map((o, i) => {
+                        {orders?.map((o, i) => {
                             const customerOrderNumber = o?.userId?.orders?.length || 0
                             const variant = STATUS_VARIANTS[o.status] || 'default'
 
-                            const cancelledOrders = (o?.userId?.orders?.filter(item => item.status === 'Cancelled')).length;
-                            const cancelPercent = ((cancelledOrders / customerOrderNumber) * 100).toFixed(1)
+                            const cancelledOrders = (o?.userId?.orders?.filter(item => item.status === 'Cancelled'))?.length || 0;
+                            const cancelPercent = ((cancelledOrders / customerOrderNumber) * 100).toFixed(1) || 0;
 
                             return (
                                 <motion.tr
