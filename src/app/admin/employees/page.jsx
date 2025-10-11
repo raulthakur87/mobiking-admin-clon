@@ -36,7 +36,7 @@ function page() {
             canAddEmployee,
             canDeleteEmployee,
             canEditEmployee,
-            // onlyAdmin 
+            onlyAdmin 
         }
     } = useUsers();
 
@@ -194,12 +194,10 @@ function page() {
                     selectedUser={selectedUser}
                     onCreate={createUserAsync}
                     onUpdate={updateUserAsync}
-                    // isSubmitting={isCreating}
                     isSubmitting={isCreating || isUpdating}
-                    // error={createError?.message}
                     error={createError?.message || updateError?.message}
                     // changePassword={changePassword}
-                    // onlyAdmin={onlyAdmin}
+                    onlyAdmin={onlyAdmin}
                     canEdit={canEditEmployee}
                 />
 

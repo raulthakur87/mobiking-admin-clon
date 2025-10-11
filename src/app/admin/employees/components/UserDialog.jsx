@@ -43,12 +43,13 @@ const permissionTypes = [
     { id: 'delete', label: 'Delete' }
 ];
 
-export default function UserDialog({ open, onOpenChange, selectedUser, onCreate, onUpdate, isSubmitting, error, changePassword, canEdit, onlyAdmin }) {
+export default function UserDialog({ open, onOpenChange, selectedUser, onCreate, onUpdate, isSubmitting, error, canEdit, onlyAdmin }) {
     const { register, handleSubmit, reset, formState: { errors }, watch, setValue, } = useForm();
     const watchRole = watch("role", "employee");
     const watchPermissions = watch("permissions", {});
 
     const [showPassword, setShowPassword] = useState(false);
+    const [pwdDialogOpen, setPwdDialogOpen] = useState(false);
 
     useEffect(() => {
         if (open) {
@@ -89,8 +90,6 @@ export default function UserDialog({ open, onOpenChange, selectedUser, onCreate,
             const userData = selectedUser
                 ? rest
                 : { ...rest, password };
-
-            console.log(userData);
 
             if (selectedUser?._id) {
                 await onUpdate({ id: selectedUser._id, data: userData });
@@ -354,6 +353,13 @@ export default function UserDialog({ open, onOpenChange, selectedUser, onCreate,
 
                     </DialogFooter>
                 </form>
+
+                <PasswordDialog
+                    open={pwdDialogOpen}
+                    onOpenChange={setPwdDialogOpen}
+                    userId={selectedUser?._id}
+                />
+
             </DialogContent>
         </Dialog>
     );

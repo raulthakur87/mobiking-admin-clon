@@ -6,7 +6,7 @@ import { usePermissions } from './usePermissions';
 
 export const useUsers = () => {
     const queryClient = useQueryClient();
-    const { checkView, checkAdd, checkEdit, checkDelete } = usePermissions()
+    const { checkView, checkAdd, checkEdit, checkDelete, onlyAdmin } = usePermissions()
 
     // Permissions
     const canView = checkView(Resources.CUSTOMERS)
@@ -163,6 +163,7 @@ export const useUsers = () => {
             canAddEmployee,
             canDeleteEmployee,
             canEditEmployee,
+            onlyAdmin
         }
     };
 };
