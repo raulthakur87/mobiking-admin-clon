@@ -249,7 +249,7 @@ export default function UserDialog({ open, onOpenChange, selectedUser, onCreate,
                                         {permissionSections.map((section) => (
                                             <div
                                                 key={section.id}
-                                                className="border rounded-lg p-4 bg-white shadow-sm transition-all hover:shadow-md"
+                                                className="border rounded-lg p-4 bg-white transition-all hover:border-gray-400"
                                             >
                                                 <h4 className="font-medium text-gray-700 mb-3 flex items-center">
                                                     <div className="w-2 h-2 bg-indigo-600 rounded-full mr-2"></div>

@@ -175,7 +175,7 @@ export default function Page() {
                 }
             </div>
 
-            <div>
+            <div className="mb-10">
                 <Form {...form}>
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
                         {/* Model Selection */}
