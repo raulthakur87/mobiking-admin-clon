@@ -38,7 +38,7 @@ const STATUS_VARIANTS = {
     Hold: 'secondary',        // gray or custom secondary
 }
 
-export default function OrdersListView({ error, orders = [] }) {
+export default function OrdersListView({ error, orders = [], canEdit }) {
     const router = useRouter()
     const [updatePayment, setUpdatePayment] = useState(false)
     const [selectedOrder, setSelectedOrder] = useState(null)
@@ -66,8 +66,6 @@ export default function OrdersListView({ error, orders = [] }) {
         const url = `https://wa.me/${digits}`
         window.open(url, '_blank')
     }
-
-    console.log(orders)
 
     return (
         <div>
@@ -113,7 +111,7 @@ export default function OrdersListView({ error, orders = [] }) {
 
                                 <TableCell>
                                     <Link href={`/admin/orders/${o._id}`}>
-                                        {o.orderId}
+                                        {o?.orderId || '-'}
                                     </Link>
                                 </TableCell>
 
@@ -172,6 +170,7 @@ export default function OrdersListView({ error, orders = [] }) {
                                         order={o}
                                         orderId={o?._id}
                                         status={o?.status}
+                                        canEdit={canEdit}
                                     />
                                 </TableCell>
 

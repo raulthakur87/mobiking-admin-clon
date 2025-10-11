@@ -63,8 +63,6 @@ const STATUS_BORDER = {
     Hold: 'border-purple-500',
 }
 
-
-
 const STATUS_BG = {
     New: 'bg-indigo-500',
     Accepted: 'bg-green-500',
@@ -80,7 +78,6 @@ const STATUS_BG = {
 // For flattening the order data to make it exportable as csv
 const flattenOrder = (orders) => {
     const rows = [];
-
     orders.forEach((order) => {
         order.items?.forEach((item, index) => {
             if (index > 0) {
@@ -514,6 +511,7 @@ export default function Page() {
                     <TableSkeleton showHeader={false} />
                     : <OrdersListView
                         orders={orders}
+                        canEdit={canEdit}
                     />
             }
 

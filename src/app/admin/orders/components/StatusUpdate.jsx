@@ -3,7 +3,7 @@ import { useOrders } from '@/hooks/useOrders'
 import React from 'react'
 import toast from 'react-hot-toast'
 
-function StatusUpdate({ order, orderId, status }) {
+function StatusUpdate({ order, orderId, status, canEdit }) {
     const { updateOrder } = useOrders()
 
     const STATUSES = [
@@ -69,7 +69,7 @@ function StatusUpdate({ order, orderId, status }) {
                         <SelectItem
                             key={idx}
                             value={item}
-                            disabled={isDisabled(item)}
+                            disabled={isDisabled(item) || !canEdit}
                         >
                             {item}
                         </SelectItem>
