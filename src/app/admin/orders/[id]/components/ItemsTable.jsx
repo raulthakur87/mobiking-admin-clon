@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import AddItemDialog from './AddItemDialog';
 import OrderChargesDetailsDialog from "./OrderChargesDetailsDialog"
 
-function ItemsTable({ order, isNewOrder }) {
+function ItemsTable({ order, isNewOrder, canEdit }) {
     const items = order?.items || []
     const { addItemInOrder, removeItemFromOrder } = useOrders()
 
@@ -29,7 +29,7 @@ function ItemsTable({ order, isNewOrder }) {
             productId: item?.productId?._id,
             variantName: item?.variantName,
         }
-        console.log(data)
+
         setLoadingItemId(`${data?.productId}-${data?.variantName}-inc`)
         try {
             await addItemInOrder.mutateAsync({ ...data })
@@ -60,7 +60,7 @@ function ItemsTable({ order, isNewOrder }) {
         <PCard className="p-4">
             <div className="flex items-center justify-between w-full">
                 <h2 className="mb-0 text-lg font-semibold text-gray-700">Items</h2>
-                {isNewOrder() && order?.method === 'COD' && order?.paymentStatus !== 'Paid' &&
+                {isNewOrder() && order?.method === 'COD' && order?.paymentStatus !== 'Paid' && canEdit &&
                     <Button onClick={() => setAddingItem(true)} variant={'outline'}>Add Items</Button>
                 }
             </div>
@@ -111,23 +111,25 @@ function ItemsTable({ order, isNewOrder }) {
                                     <TableCell>₹{totalPrice}</TableCell>
                                     {isNewOrder() && order?.method === 'COD' &&
                                         <TableCell>
-                                            <div className="flex gap-2">
-                                                <MiniLoaderButton
-                                                    variant={'outline'}
-                                                    onClick={() => handleIncrement(item)}
-                                                    loading={loadingItemId === incKey}
-                                                >
-                                                    <Plus className="cursor-pointer hover:text-green-600 transition-all duration-200 ease-in-out" />
-                                                </MiniLoaderButton>
+                                            {canEdit ?
+                                                <div className="flex gap-2">
+                                                    <MiniLoaderButton
+                                                        variant={'outline'}
+                                                        onClick={() => handleIncrement(item)}
+                                                        loading={loadingItemId === incKey}
+                                                    >
+                                                        <Plus className="cursor-pointer hover:text-green-600 transition-all duration-200 ease-in-out" />
+                                                    </MiniLoaderButton>
 
-                                                <MiniLoaderButton
-                                                    variant={'outline'}
-                                                    onClick={() => handleDecrement(item)}
-                                                    loading={loadingItemId === decKey}
-                                                >
-                                                    <Minus className="cursor-pointer hover:text-red-600 transition-all duration-200 ease-in-out" />
-                                                </MiniLoaderButton>
-                                            </div>
+                                                    <MiniLoaderButton
+                                                        variant={'outline'}
+                                                        onClick={() => handleDecrement(item)}
+                                                        loading={loadingItemId === decKey}
+                                                    >
+                                                        <Minus className="cursor-pointer hover:text-red-600 transition-all duration-200 ease-in-out" />
+                                                    </MiniLoaderButton>
+                                                </div>
+                                            : <div>-</div>}
                                         </TableCell>
                                     }
                                 </TableRow>
@@ -139,7 +141,7 @@ function ItemsTable({ order, isNewOrder }) {
                 {/* Summary */}
                 <div className="flex flex-col gap-3 mt-8">
 
-                    {isNewOrder() && order?.method === 'COD' && order?.paymentStatus !== 'Paid' &&
+                    {isNewOrder() && order?.method === 'COD' && order?.paymentStatus !== 'Paid' && canEdit &&
                         <Button
                             className='self-end'
                             onClick={() => setOpen(true)} variant={'outline'}>Edit</Button>

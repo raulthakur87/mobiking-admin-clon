@@ -30,7 +30,7 @@ function page() {
     const [rejectOpen, setRejectOpen] = useState(false)
     const [cancelOpen, setCancelOpen] = useState(false)
 
-    const { getSingleOrderQuery, onlyAdmin } = useOrders()
+    const { getSingleOrderQuery, onlyAdmin,  permissions: { canView, canAdd, canEdit, canDelete } } = useOrders()
     const { data: orderResp, isLoading, error } = getSingleOrderQuery(id)
     const order = orderResp?.data || {}
 
@@ -52,7 +52,6 @@ function page() {
             return
         }
 
-        // all good → open the courier dialog
         setCourierOpen(true)
     }
 
@@ -65,7 +64,7 @@ function page() {
                     View Order
                 </h1>
                 <div className="flex gap-2">
-                    {!order?.abondonedOrder && !order?.shipmentId && isNewOrder() &&
+                    {!order?.abondonedOrder && !order?.shipmentId && isNewOrder() && canEdit &&
                         <UpdateStatus
                             order={order}
                             orderId={order?._id}
@@ -73,7 +72,7 @@ function page() {
                         />
                     }
 
-                    {isNewOrder() && !order?.abondonedOrder &&
+                    {isNewOrder() && !order?.abondonedOrder && canEdit &&
                         <LoaderButton
                             onClick={handleGetCourierId}
                             variant="outline"
@@ -100,7 +99,7 @@ function page() {
 
                     <GSTBillDownload billData={order} />
 
-                    {isNewOrder() &&
+                    {isNewOrder() && canEdit &&
                         <Button
                             onClick={() => setRejectOpen(true)}
                             variant="destructive"
@@ -121,15 +120,16 @@ function page() {
             </div>
             <div className='space-y-3'>
                 {/* Upper Details */}
-                <UpperDetailss order={order} admin={isAdmin} />
+                <UpperDetailss order={order} admin={isAdmin} canEdit={canEdit} />
                 <PaymentDetails order={order} />
-                <PersonalDetails order={order} />
+                <PersonalDetails order={order} canEdit={canEdit}/>
                 <ItemsTable
                     order={order}
                     isNewOrder={isNewOrder}
+                    canEdit={canEdit}
                 />
                 {order?.shipmentId &&
-                    <ShippingDetails order={order} />
+                    <ShippingDetails order={order}/>
                 }
 
                 <Scans order={order} />

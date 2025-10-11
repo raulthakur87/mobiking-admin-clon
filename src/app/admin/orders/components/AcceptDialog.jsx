@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect } from 'react'
+import React from 'react'
 import {
     Dialog,
     DialogContent,
@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { useOrders } from '@/hooks/useOrders'
-import { toast } from 'react-hot-toast'
 import LoaderButton from '@/components/custom/LoaderButton'
 
 export default function AcceptDialog({ open, onOpenChange, order }) {

@@ -5,7 +5,7 @@ import { BsPencil } from 'react-icons/bs'
 import PaymentMethodDialog from '@/components/PaymentMethodDialog'
 import PaymentUpdateDialog from '@/components/PaymentUpdateDialog'
 
-export default function UpperDetailss({ order, admin }) {
+export default function UpperDetailss({ order, admin, canEdit }) {
     const [updatePayment, setUpdatePayment] = useState(false)
     const [updateMethod, setUpdateMethod] = useState(false)
     const STATUS_VARIANTS = {
@@ -76,13 +76,15 @@ export default function UpperDetailss({ order, admin }) {
                 <div className="flex flex-col">
                     <div className='flex items-center justify-between w-full'>
                         <span className="text-xs font-medium uppercase text-gray-400">Payment Status</span>
-                        <div className='px-1 py-1 bg-gray-100 text-gray-500 border border-gray-300 rounded-md cursor-pointer'
-                            onClick={() => {
-                                setUpdatePayment(true)
-                            }}
-                        >
-                            <BsPencil />
-                        </div>
+                        {canEdit &&
+                            <div className='px-1 py-1 bg-gray-100 text-gray-500 border border-gray-300 rounded-md cursor-pointer'
+                                onClick={() => {
+                                    setUpdatePayment(true)
+                                }}
+                            >
+                                <BsPencil />
+                            </div>
+                        }
                     </div>
                     <span className="mt-2 text-lg font-semibold text-gray-900">{order?.paymentStatus}</span>
                 </div>

@@ -4,7 +4,7 @@ import { Pencil } from 'lucide-react'
 import React, { useState } from 'react'
 import PersonalDetailsDialog from './PersonalDetailsDialog'
 
-function PersonalDetails({ order }) {
+function PersonalDetails({ order, canEdit }) {
     const [open, setOpen] = useState(false)
 
     const {
@@ -32,14 +32,14 @@ function PersonalDetails({ order }) {
     ]
 
     function isEditable() {
-        return order.status === 'New' || order.status === 'Accepted'
+        return order?.status === 'New' || order?.status === 'Accepted' 
     }
 
     return (
         <PCard>
             <div className="flex w-full justify-between items-center">
                 <h2 className=" text-lg font-semibold text-gray-700">Personal Details</h2>
-                {isEditable() &&
+                {isEditable() && canEdit &&
                     <Button variant="outline" className="gap-2" onClick={() => setOpen(true)}>
                         <Pencil className="h-4 w-4" />
                     </Button>
