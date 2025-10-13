@@ -23,6 +23,7 @@ function page() {
 
     const initialCategoriesData = (homeData.categories || [])
 
+    // console.log(homeData)
     if (homeQuery.isLoading || groupsQuery.isLoading) {
         return (
             <InnerDashboardLayout>
