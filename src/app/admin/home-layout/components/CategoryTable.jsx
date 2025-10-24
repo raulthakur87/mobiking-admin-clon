@@ -10,6 +10,8 @@ export default function CategoryTable({
     onSave,
     canEdit
 }) {
+
+    // console.log(allCategories)
     return (
         <div>
             <div className="flex justify-between items-center w-full mb-5">

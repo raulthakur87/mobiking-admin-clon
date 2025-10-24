@@ -26,8 +26,7 @@ import MiniLoaderButton from '@/components/custom/MiniLoaderButton';
 import BrandDialog from '../../brands/components/BrandDialog';
 import { useBrands } from '@/hooks/useBrands';
 import { Reorder } from "framer-motion";
-import { uploadImage2 } from '@/lib/services/uploadImage2';
-
+import { uploadImage2, uploadImage3} from '@/lib/services/uploadImage2';
 const formSchema = z.object({
     brandId: z.string().optional(),
     fullName: z.string().min(1, "Full name is required"),
@@ -541,30 +540,35 @@ function ProductDialog({ open, onOpenChange, selectedProduct, onCreate, onUpdate
                                             multiple
                                             className="hidden"
                                             ref={(fileInput) => (form.fileInputRef = fileInput)}
-                                            onChange={async (e) => {
-                                                const files = e.target.files;
-                                                if (!files || files.length === 0) return;
+                                           onChange={async (e) => {
+  const files = e.target.files;
+  if (!files || files.length === 0) return;
 
-                                                const toastId = toast.loading("Uploading images...");
-                                                const urls = [];
+  const toastId = toast.loading("Uploading images...");
+  const urls = [];
+  try {
+    for (let file of files) {
+      try {
+        // call uploadImage3; pass progress callback if you want
+        const url = await uploadImage3(file, (p) => {
+          // optional: you can update UI per-file progress
+          // console.log("Upload progress", p);
+        });
+        urls.push(url);
+      } catch (err) {
+        console.error("Image upload failed:", err);
+        toast.error("One image failed to upload", { id: toastId });
+      }
+    }
 
-                                                for (let file of files) {
-                                                    try {
-                                                        const url = await uploadImage2(file); 
-                                                        urls.push(url);
-                                                    } catch (err) {
-                                                        console.error("Image upload failed:", err);
-                                                    }
-                                                }
+    const existing = form.getValues("images") || [];
+    form.setValue("images", [...existing, ...urls], { shouldValidate: true });
 
-                                                const existing = form.getValues("images") || [];
-                                                form.setValue("images", [...existing, ...urls], {
-                                                    shouldValidate: true,
-                                                });
-
-                                                toast.success("Images uploaded", { id: toastId });
-                                                e.target.value = ""; // reset input
-                                            }}
+    toast.success("Images uploaded", { id: toastId });
+  } finally {
+    e.target.value = ""; // reset input
+  }
+}}
                                         />
 
                                         {/* Upload Button */}
