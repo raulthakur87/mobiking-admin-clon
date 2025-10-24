@@ -17,7 +17,7 @@ export const useHome = () => {
 
     const homeQuery = useQuery({
         queryKey: ['home'],
-        queryFn: () => api.get('/home').then(res => res.data),
+        queryFn: () => api.get('/home/admin').then(res => res.data),
         onError: (err) => {
             toast.error(err?.response?.data?.message || 'Failed to fetch Home Layout');
         }
