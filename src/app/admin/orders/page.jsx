@@ -512,6 +512,7 @@ export default function Page() {
                     : <OrdersListView
                         orders={orders}
                         canEdit={canEdit}
+                        orderType={orderType}
                     />
             }
 

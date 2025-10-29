@@ -38,7 +38,7 @@ const STATUS_VARIANTS = {
     Hold: 'secondary',        // gray or custom secondary
 }
 
-export default function OrdersListView({ error, orders = [], canEdit }) {
+export default function OrdersListView({ error, orders = [], canEdit, orderType }) {
     const router = useRouter()
     const [updatePayment, setUpdatePayment] = useState(false)
     const [selectedOrder, setSelectedOrder] = useState(null)
@@ -67,6 +67,8 @@ export default function OrdersListView({ error, orders = [], canEdit }) {
         window.open(url, '_blank')
     }
 
+    const abandoned = orderType && orderType === 'abandoned';
+
     return (
         <div>
             <Table className={'p-4 rounded-none shadow-none scrollbar-hide'}>
@@ -78,7 +80,9 @@ export default function OrdersListView({ error, orders = [], canEdit }) {
                         <TableHead>Phone</TableHead>
                         <TableHead>Amount</TableHead>
                         <TableHead>Payment</TableHead>
-                        <TableHead>Status</TableHead>
+                        {!abandoned &&
+                            <TableHead>Status</TableHead>
+                        }
                         <TableHead>Created At</TableHead>
                         <TableHead className="text-center">Actions</TableHead>
                     </TableRow>
@@ -149,6 +153,7 @@ export default function OrdersListView({ error, orders = [], canEdit }) {
                                     <div className='text-xs flex flex-col gap-1 items-start'>
                                         <div className='flex gap-2 items-center justify-between'>
                                             <p className='font-semibold'>{o?.method}</p>
+                                            {!abandoned &&
                                             <div className='px-1 py-1 bg-gray-100 text-gray-500 border border-gray-300 rounded-md cursor-pointer'
                                                 onClick={() => {
                                                     setSelectedOrder(o)
@@ -157,6 +162,7 @@ export default function OrdersListView({ error, orders = [], canEdit }) {
                                             >
                                                 <BsPencil />
                                             </div>
+                                            }
                                         </div>
                                         {o.paymentStatus == "Paid" ?
                                             <Badge className={'bg-emerald-600 text-white'} >Paid</Badge>
@@ -164,7 +170,7 @@ export default function OrdersListView({ error, orders = [], canEdit }) {
                                         }
                                     </div>
                                 </TableCell>
-
+                        {!abandoned &&
                                 <TableCell>
                                     <StatusUpdate
                                         order={o}
@@ -173,6 +179,7 @@ export default function OrdersListView({ error, orders = [], canEdit }) {
                                         canEdit={canEdit}
                                     />
                                 </TableCell>
+                    }
 
                                 <TableCell>
                                     <div>{format(new Date(o.createdAt), 'dd MMM yyyy')}</div>
@@ -180,7 +187,6 @@ export default function OrdersListView({ error, orders = [], canEdit }) {
                                         {format(new Date(o.createdAt), 'hh:mm a')}
                                     </div>
                                 </TableCell>
-
                                 {/* action buttons */}
                                 <TableCell className="text-center space-x-2 flex items-center justify-center">
                                     {/* {o.abondonedOrder && */}
