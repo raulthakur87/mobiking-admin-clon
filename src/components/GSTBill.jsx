@@ -276,7 +276,7 @@ const GSTBill = ({ data }) => {
 
     // Process items
     const processedItems = (data.items || []).map(item => {
-        const gstRate = item.productId?.gst ?? item.gst ?? 0;
+        const gstRate = item.productId?.gst ?? item.gst ?? 18;
         const exclusiveRate = item.price / (1 + gstRate / 100);
         const taxableValue = exclusiveRate * item.quantity;
         const taxAmount = taxableValue * (gstRate / 100);
