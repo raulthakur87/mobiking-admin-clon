@@ -16,11 +16,13 @@ import LoaderButton from "@/components/custom/LoaderButton"
 import axios from "axios"
 import { useNotifications } from "@/hooks/useNotifications"
 import toast from "react-hot-toast"
-import { uploadImage2 } from "@/lib/services/uploadImage2"
+import { uploadImage3 } from "@/lib/services/uploadImage2" // <-- changed to uploadImage3
 
 export default function SendNotification({ open, onOpenChange }) {
     const { createNotification } = useNotifications()
     const [sending, setSending] = useState(false)
+    const [isUploading, setIsUploading] = useState(false)
+    const [uploadProgress, setUploadProgress] = useState(0)
 
     const form = useForm({
         defaultValues: {
@@ -42,9 +44,10 @@ export default function SendNotification({ open, onOpenChange }) {
             await createNotification.mutateAsync(values)
             console.log(res)
             onOpenChange(false)
-            reset({})
+            reset({ title: "", message: "", image: null, redirect: "" })
         } catch (error) {
             console.log(error)
+            toast.error("Failed to send notification")
         } finally {
             setSending(false)
         }
@@ -105,16 +108,23 @@ export default function SendNotification({ open, onOpenChange }) {
                                         onChange={async (e) => {
                                             const file = e.target.files?.[0]
                                             if (!file) return
+                                            const toastId = toast.loading("Uploading image...")
                                             try {
-                                                const toastId = toast.loading("Uploading image...")
-                                                const url = await uploadImage2(file)
+                                                setIsUploading(true)
+                                                setUploadProgress(0)
+                                                const url = await uploadImage3(file, (progressFraction) => {
+                                                    const pct = Math.round((progressFraction ?? 0) * 100)
+                                                    setUploadProgress(pct)
+                                                })
                                                 setValue("image", url, { shouldValidate: true })
                                                 toast.success("Image uploaded", { id: toastId })
                                             } catch (err) {
                                                 console.error(err)
                                                 toast.error("Upload failed")
                                             } finally {
-                                                e.target.value = ""
+                                                setIsUploading(false)
+                                                setTimeout(() => setUploadProgress(0), 600)
+                                                if (e.target) e.target.value = ""
                                             }
                                         }}
                                     />
@@ -126,6 +136,12 @@ export default function SendNotification({ open, onOpenChange }) {
                                         alt="Preview"
                                         className="mt-2 rounded border w-full max-h-48 object-contain"
                                     />
+                                    {/* overlay progress if uploading */}
+                                    {isUploading && (
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                            <div className="text-white text-sm">Uploading... {uploadProgress}%</div>
+                                        </div>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => setValue("image", null)}
@@ -152,9 +168,10 @@ export default function SendNotification({ open, onOpenChange }) {
                         />
 
                         <LoaderButton
-                            loading={createNotification.isPending || sending}
+                            loading={createNotification.isPending || sending || isUploading}
                             type="submit"
                             className="w-full"
+                            disabled={isUploading}
                         >
                             Send Notification
                         </LoaderButton>

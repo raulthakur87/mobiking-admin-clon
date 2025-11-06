@@ -1,12 +1,5 @@
 "use client"
 
-import dynamic from 'next/dynamic';
-// Dynamically import MultiImageSelector to avoid SSR issues
-const MultiImageSelector = dynamic(
-    () => import('@/components/MultiImageSelector'),
-    { ssr: false }
-);
-
 import React, { useRef } from 'react'
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +17,7 @@ import PCard from '@/components/custom/PCard';
 import LoaderButton from '@/components/custom/LoaderButton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast, Toaster } from 'sonner';
-import { uploadImage2 } from '@/lib/services/uploadImage2';
+import { uploadImage3 } from '@/lib/services/uploadImage2'; // <-- changed to uploadImage3
 import { Reorder } from 'framer-motion';
 
 const formSchema = z.object({
@@ -101,34 +94,48 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
     const lowerInputRef = useRef(null)
     const onLowerClick = () => lowerInputRef.current?.click()
 
-    const onLowerChange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        const toastId = toast.loading("Uploading...");
-        try {
-            const url = await uploadImage2(file);
-            setValue("lowerBanner", url, { shouldValidate: true });
-            toast.success("Image uploaded", { id: toastId });
-        } catch (err) {
-            toast.error("Upload failed", { id: toastId });
-        }
-    };
-
+    // Upper banner using uploadImage3
     const onUpperChange = async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
         const toastId = toast.loading("Uploading...");
         try {
-            const url = await uploadImage2(file);
+            // you can pass a progress callback if you want to show progress
+            const url = await uploadImage3(file, (progress) => {
+                // progress is 0..1 — currently unused, but available
+            });
             setValue("upperBanner", url, { shouldValidate: true });
             toast.success("Image uploaded", { id: toastId });
         } catch (err) {
+            console.error("Upper banner upload failed:", err);
             toast.error("Upload failed", { id: toastId });
+        } finally {
+            if (e.target) e.target.value = "";
         }
     };
 
+    // Lower banner using uploadImage3
+    const onLowerChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const toastId = toast.loading("Uploading...");
+        try {
+            const url = await uploadImage3(file, (progress) => {
+                // progress available here if needed
+            });
+            setValue("lowerBanner", url, { shouldValidate: true });
+            toast.success("Image uploaded", { id: toastId });
+        } catch (err) {
+            console.error("Lower banner upload failed:", err);
+            toast.error("Upload failed", { id: toastId });
+        } finally {
+            if (e.target) e.target.value = "";
+        }
+    };
+
+    // Photos (append new uploads to existing photos) using uploadImage3
     if (error) {
         console.log(error)
     }
@@ -229,21 +236,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                 )}
                             />
 
-                            {/* Sequence Number */}
-                            {/* <FormField
-                                control={form.control}
-                                name="sequenceNo"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Sequence No<span className="text-red-500"> *</span></FormLabel>
-                                        <FormControl>
-                                            <Input type="number" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            /> */}
-
                             {/* Active */}
                             <FormField
                                 control={form.control}
@@ -257,20 +249,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                     </FormItem>
                                 )}
                             />
-
-                            {/* Featured */}
-                            {/* <FormField
-                                control={form.control}
-                                name="featured"
-                                render={({ field }) => (
-                                    <FormItem className="flex items-center justify-between">
-                                        <FormLabel>Featured</FormLabel>
-                                        <FormControl>
-                                            <Switch checked={field.value} onCheckedChange={field.onChange} />
-                                        </FormControl>
-                                    </FormItem>
-                                )}
-                            /> */}
 
                             <FormField
                                 control={form.control}
@@ -293,89 +271,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                 )}
                             />
                         </PCard>
-
-                        {/* <PCard> */}
-                        {/* delivery charge */}
-
-
-                        {/* min order amount */}
-                        {/* <FormField
-                                control={form.control}
-                                name="minOrderAmount"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Minimum Order Amount<span className="text-red-500"> *</span></FormLabel>
-                                        <FormControl>
-                                            <Input type="number" placeholder="2000" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            /> */}
-
-                        {/* min free delivery order amount */}
-                        {/* <FormField
-                                control={form.control}
-                                name="minFreeDeliveryOrderAmount"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Minimum Free Delivery Order Amount<span className="text-red-500"> *</span></FormLabel>
-                                        <FormControl>
-                                            <Input type="number" placeholder="2000" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            /> */}
-                        {/* </PCard> */}
-
-
-                        {/* <PCard>
-                            <div className="flex flex-col">
-                                <div className="flex justify-between items-center w-full">
-                                    <span className="font-medium mb-2">Select Category Images</span>
-                                    <Button type={'button'} onClick={() => setPhotosDialogOpen(true)}>
-                                        Add Images
-                                    </Button>
-                                </div>
-                                {photos.length > 0 ? (
-                                    <div className="mt-4 flex flex-wrap gap-3">
-                                        {photos.map((url, idx) => (
-                                            <div
-                                                key={idx}
-                                                className="relative border rounded-lg overflow-hidden group max-h-32"
-                                            >
-                                                <Image
-                                                    src={url}
-                                                    alt="asfdasd"
-                                                    width={200}
-                                                    height={200}
-                                                    className="object-contain max-h-32 w-auto"
-                                                />
-                                                <button
-                                                    type='button'
-                                                    className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-md 
-                                                 hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setValue(
-                                                            "photos",
-                                                            photos.filter((p) => p !== url),
-                                                            { shouldValidate: true }
-                                                        );
-                                                    }}
-                                                >
-                                                    <X size={16} />
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="text-gray-500 italic">No images selected</div>
-                                )}
-
-                            </div>
-                        </PCard> */}
 
                         {/* upper Banner */}
                         <PCard>
@@ -429,6 +324,7 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                                 )}
                             />
                         </PCard>
+
                         <input
                             type="file"
                             accept="image/*,.gif"
@@ -504,24 +400,29 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
 
                                                 for (let file of files) {
                                                     try {
-                                                        const url = await uploadImage2(file);
+                                                        // pass optional progress callback if you want to show per-file progress
+                                                        const url = await uploadImage3(file, (progress) => {
+                                                            // progress value 0..1
+                                                        });
                                                         urls.push(url);
                                                     } catch (err) {
                                                         console.error("Image upload failed:", err);
+                                                        toast.error("One image failed to upload", { id: toastId });
                                                     }
                                                 }
 
                                                 const existing = form.getValues("photos") || [];
-                                                form.setValue("photos", [...urls], {
+                                                // append newly uploaded images to existing photos
+                                                form.setValue("photos", [...existing, ...urls], {
                                                     shouldValidate: true,
                                                 });
 
                                                 toast.success("Image uploaded", { id: toastId });
-                                                e.target.value = ""; // reset input
+                                                if (e.target) e.target.value = ""; // reset input
                                             }}
                                         />
 
-                                        {/* Image Preview with Reorder */}
+                                        {/* Image Preview */}
                                         {photos.length > 0 ? (
                                             <div className="mt-4 flex flex-wrap gap-3" >
                                                 {photos.map((url, idx) => (
@@ -588,16 +489,6 @@ export default function SubCategoryForm({ defaultValues, onSubmit, loading, erro
                     </div>
                 </form>
             </Form>
-
-            {/* <MultiImageSelector
-                open={photosDialogOpen}
-                onOpenChange={setPhotosDialogOpen}
-                onChange={(newUrls) => {
-                    setValue("photos", [...(photos || []), ...newUrls], {
-                        shouldValidate: true,
-                    });
-                }}
-            /> */}
             <Toaster position='top-right' richColors />
         </div>
     )

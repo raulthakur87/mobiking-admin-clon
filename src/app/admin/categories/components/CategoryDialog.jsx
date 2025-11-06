@@ -16,9 +16,8 @@ import clsx from "clsx";
 import { Loader2 } from 'lucide-react';
 import Image from "next/image";
 import { Switch } from "@/components/ui/switch";
-import { uploadImage } from "@/lib/services/uploadImage";
 import toast from "react-hot-toast";
-import { uploadImage2 } from "@/lib/services/uploadImage2";
+import { uploadImage3 } from "@/lib/services/uploadImage2"; // changed to uploadImage3
 
 export default function CategoryDialog({
     open,
@@ -42,6 +41,7 @@ export default function CategoryDialog({
 
     const fileInputRef = useRef(null);
     const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0); // 0 - 100
 
     useEffect(() => {
         if (open) {
@@ -60,6 +60,8 @@ export default function CategoryDialog({
                 });
                 setImage(null);
             }
+            setUploadProgress(0);
+            setIsUploading(false);
         }
     }, [open, selectedCategory, reset, setImage]);
 
@@ -77,10 +79,18 @@ export default function CategoryDialog({
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const toastId = toast.loading('Uploading...')
+        const toastId = toast.loading('Uploading...');
         try {
             setIsUploading(true);
-            const imageUrl = await uploadImage2(file);
+            setUploadProgress(0);
+
+            // uploadImage3 supports an onProgress callback
+            const imageUrl = await uploadImage3(file, (progressFraction) => {
+                // progressFraction expected 0..1 (adjust if your implementation differs)
+                const percent = Math.round((progressFraction ?? 0) * 100);
+                setUploadProgress(percent);
+            });
+
             setImage(imageUrl);
             toast.success('Image uploaded', { id: toastId });
         } catch (err) {
@@ -88,6 +98,10 @@ export default function CategoryDialog({
             toast.error('Upload failed', { id: toastId });
         } finally {
             setIsUploading(false);
+            // small delay to let users see 100% if it reached there
+            setTimeout(() => setUploadProgress(0), 700);
+            // reset input so same file can be chosen again if needed
+            if (e.target) e.target.value = "";
         }
     };
 
@@ -148,7 +162,7 @@ export default function CategoryDialog({
                             </div>
                         ) : (
                             <>
-                                <div className="h-full w-full border rounded-xl">
+                                <div className="h-full w-full border rounded-xl relative">
                                     <Image
                                         height={100}
                                         width={100}
@@ -157,10 +171,27 @@ export default function CategoryDialog({
                                         alt="category image"
                                         className="w-full h-44 object-contain"
                                     />
+
+                                    {/* If uploading show overlay progress */}
+                                    {isUploading && (
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                            <div className="text-white text-sm">
+                                                Uploading... {uploadProgress}% 
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
-                                <Button type="button" onClick={handleImageClick} className="mt-2">
-                                    Change Image
-                                </Button>
+                                <div className="flex items-center gap-3 mt-2">
+                                    <Button type="button" onClick={handleImageClick}>
+                                        Change Image
+                                    </Button>
+                                    {isUploading && (
+                                        <div className="flex items-center gap-2">
+                                            <Loader2 className="animate-spin" />
+                                            <span className="text-sm text-gray-600">{uploadProgress}%</span>
+                                        </div>
+                                    )}
+                                </div>
                             </>
                         )}
 

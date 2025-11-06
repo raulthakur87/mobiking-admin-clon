@@ -1,8 +1,9 @@
-import React, { useRef } from 'react'
-import { useEffect } from "react";
+"use client"
+
+import React, { useRef, useEffect, useState } from 'react'
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,7 +12,7 @@ import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { useSubCategories } from '@/hooks/useSubCategories';
-import { uploadImage2 } from '@/lib/services/uploadImage2';
+import { uploadImage3 } from '@/lib/services/uploadImage2'; // <-- changed to uploadImage3
 import { useCategories } from '@/hooks/useCategories';
 
 const formSchema = z.object({
@@ -90,18 +91,34 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
     const bannerRef = useRef(null)
     const onBannerClick = () => bannerRef.current?.click()
 
+    const [isUploading, setIsUploading] = useState(false)
+    const [uploadProgress, setUploadProgress] = useState(0) // 0..100
+
     const onBannerChange = async (e) => {
         const file = e.target.files?.[0]
         if (!file) return
 
         const toastId = toast.loading('Uploading...')
         try {
-            const url = await uploadImage2(file)
+            setIsUploading(true)
+            setUploadProgress(0)
+
+            // uploadImage3 supports a progress callback (progress: 0..1)
+            const url = await uploadImage3(file, (progressFraction) => {
+                const pct = Math.round((progressFraction ?? 0) * 100)
+                setUploadProgress(pct)
+            })
+
             setValue('banner', url, { shouldValidate: true })
             toast.success('Banner Uploaded', { id: toastId })
         } catch (err) {
             console.error(err)
             toast.error('Error uploading banner', { id: toastId })
+        } finally {
+            setIsUploading(false)
+            // small delay so the user sees 100%
+            setTimeout(() => setUploadProgress(0), 600)
+            if (e.target) e.target.value = ""
         }
     }
 
@@ -109,12 +126,16 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
     const selectedParentIds = watch('parentCategories') || [];
 
     async function onSubmit(values) {
-        if (selectedGroup) {
-            await onUpdate({ id: selectedGroup._id, data: values })
-            onOpenChange(false)
-        } else {
-            await onCreate(values)
-            onOpenChange(false)
+        try {
+            if (selectedGroup) {
+                await onUpdate({ id: selectedGroup._id, data: values })
+                onOpenChange(false)
+            } else {
+                await onCreate(values)
+                onOpenChange(false)
+            }
+        } catch (err) {
+            console.error("Submit error:", err)
         }
     }
 
@@ -218,24 +239,42 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                             <div className="relative w-full aspect-[720/256] border rounded-lg mb-2">
                                                 <Image
                                                     src={field.value}
-                                                    alt="Selected Upper Banner"
+                                                    alt="image"
                                                     fill
                                                     className="object-contain"
                                                 />
+
+                                                {/* overlay progress when uploading */}
+                                                {isUploading && (
+                                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                                        <div className="text-white text-sm">
+                                                            Uploading... {uploadProgress}%
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
 
                                         )}
 
                                         {/* change button also triggers picker */}
                                         {field.value && (
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                onClick={onBannerClick}
-                                                className="mt-1"
-                                            >
-                                                Change Banner
-                                            </Button>
+                                            <div className="flex items-center gap-3">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={onBannerClick}
+                                                    className="mt-1"
+                                                    disabled={isUploading}
+                                                >
+                                                    Change Banner
+                                                </Button>
+                                                {isUploading && (
+                                                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                                                        <Loader2 className="animate-spin" />
+                                                        <span>{uploadProgress}%</span>
+                                                    </div>
+                                                )}
+                                            </div>
                                         )}
 
                                         <FormMessage />
@@ -251,7 +290,6 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Banner Link</FormLabel>
-                                        <FormDescription className={'-mt-2'}>Optional: add a URL where the banner should link to.</FormDescription>
                                         <FormControl>
                                             <Input
                                                 placeholder="https://example.com/product-page"
@@ -265,7 +303,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
 
                             {/* Background color */}
                             <FormField
-                                control={form.control}
+                                control={control}
                                 name="backgroundColor"
                                 render={({ field }) => (
                                     <FormItem>
@@ -284,7 +322,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
 
                             {/* isBackgroundColorVisible */}
                             <FormField
-                                control={form.control}
+                                control={control}
                                 name="isBackgroundColorVisible"
                                 render={({ field }) => (
                                     <FormItem className="flex flex-row items-center justify-between rounded border border-gray-500 p-3">
@@ -385,7 +423,7 @@ function GroupDialog({ open, onOpenChange, selectedGroup, onCreate, onUpdate, is
                                 )}
                             />
                             <DialogFooter>
-                                <Button type="submit" disabled={isSubmitting}>
+                                <Button type="submit" disabled={isSubmitting || isUploading}>
                                     {isSubmitting && <Loader2 className="animate-spin mr-1" />}
                                     {selectedGroup ? "Update" : "Create"}
                                 </Button>
