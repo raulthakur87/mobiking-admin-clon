@@ -369,7 +369,7 @@ const GSTBill = ({ data }) => {
                         <Text style={{ fontWeight: 700 }}>{data.name}</Text>
                         <Text style={styles.smallText}>{data.address}</Text>
                         <Text style={styles.smallText}>Contact: {data.phoneNo}</Text>
-                        {data?.gst && 
+                        {data?.gst && gst1 != "0" && 
                         <Text style={styles.smallText2}>GST: {data.gst}</Text>
                         }
 
