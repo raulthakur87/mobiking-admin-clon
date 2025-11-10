@@ -107,7 +107,7 @@ function page() {
                             Reject
                         </Button>
                     }
-                    {isNewOrder() && isAdmin &&
+                    {(isNewOrder() || order.status == "Delivered") && isAdmin &&
                         <Button
                             onClick={() => setCancelOpen(true)}
                             variant="destructive"
