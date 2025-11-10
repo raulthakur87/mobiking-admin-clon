@@ -65,6 +65,10 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     smallText: { fontSize: 9 },
+    smallText2: {
+         fontSize: 9,
+        textTransform: 'uppercase'
+     },
 
     invoiceSmallBox: {
         borderWidth: 1,
@@ -365,9 +369,12 @@ const GSTBill = ({ data }) => {
                         <Text style={{ fontWeight: 700 }}>{data.name}</Text>
                         <Text style={styles.smallText}>{data.address}</Text>
                         <Text style={styles.smallText}>Contact: {data.phoneNo}</Text>
+                        {data?.gst && 
+                        <Text style={styles.smallText2}>GST: {data.gst}</Text>
+                        }
 
                         <View style={{ flexDirection: 'row', marginTop: 8 }}>
-                            <Text style={{ fontSize: 8, width: '45%' }}>Contact: {data.phoneNo}</Text>
+                            {/* <Text style={{ fontSize: 8, width: '45%' }}>Contact: {data.phoneNo}</Text>  */}
                             {/* <Text style={{ fontSize: 8, width: '30%' }}>PoS: {data.pos || '-'}</Text>
                             <Text style={{ fontSize: 8, width: '25%' }}>GSTIN: {data.gstin || '-'}</Text> */}
                         </View>
