@@ -99,7 +99,7 @@ export default function CancelOrdersTable({ error, orders = [], canEditCancel })
                                     <TableCell>{i + 1}</TableCell>
 
                                     <TableCell className={''}>
-                                        {o._id.slice(0, 6).toUpperCase()}
+                                        {o.orderId.slice(0, 6).toUpperCase()}
                                     </TableCell>
 
                                     <TableCell className="capitalize flex-col">

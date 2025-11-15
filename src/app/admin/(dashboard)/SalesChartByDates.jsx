@@ -23,7 +23,7 @@ function CustomTooltip({ active, payload, label }) {
     return (
       <div className="bg-white p-2 rounded-md shadow text-sm">
         <p className="font-medium text-muted-foreground">{format(new Date(label), 'dd MMM yyyy')}</p>
-        <p className="text-primary">Customers: {payload[0].value}</p>
+        <p className="text-primary">Sales: {payload[0].value}</p>
       </div>
     );
   }
