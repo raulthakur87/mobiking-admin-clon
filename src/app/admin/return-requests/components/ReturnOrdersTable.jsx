@@ -31,7 +31,6 @@ const STATUS_VARIANTS = {
 
 export default function ReturnOrdersTable({ error, orders = [], canEditReturn }) {
     const router = useRouter()
-    console.log(orders)
 
     if (error) {
         return (
