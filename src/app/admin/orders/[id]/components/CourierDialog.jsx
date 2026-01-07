@@ -11,10 +11,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import CourierCard from "./CourierCard"
-import { shiprocketLogin } from "@/lib/services/shiprocketLogin"
-import { getCouriersList } from "@/lib/services/getCouriersList"
 import LoaderButton from "@/components/custom/LoaderButton"
 import { useOrders } from "@/hooks/useOrders"
+import api from "@/lib/api"
 
 export default function CourierDialog({ open, onOpenChange, order }) {
     const { acceptOrder } = useOrders()
@@ -38,39 +37,27 @@ export default function CourierDialog({ open, onOpenChange, order }) {
         setFormValues((prev) => ({ ...prev, [name]: value }))
     }
 
-    const handleGetCourierId = async () => {
+    const handleCheckServiceability = async () => {
         setLoading(true)
         try {
-            const loginData = await shiprocketLogin()
-            const res = await getCouriersList({
-                token: loginData?.token,
-                data: formValues,
+            const res = await api.get("/orders/serviceability", {
+                params: { pincode: formValues.delivery_postcode }
             })
-            //   console.log(res?.data)
-
-            if (!res.data.data) {
-                console.log(res.data.message)
-            }
             setCourierData(res?.data?.data)
         } catch (error) {
-            console.error(error)
+            console.error("Serviceability Error:", error)
         } finally {
             setLoading(false)
         }
     }
 
-    const list = courierData?.available_courier_companies || []
 
-    async function handlePlaceShiprocketOrder() {
-
+    async function handlePlaceDelhiveryOrder() {
         try {
-            acceptOrder.mutateAsync({
-                orderId: order._id,
-                courierId: selectedCourier
+            await acceptOrder.mutateAsync({
+                orderId: order._id
             })
-            if (acceptOrder.isSuccess) {
-                onOpenChange(false)
-            }
+            onOpenChange(false)
         } catch (error) {
             console.log(error)
         }
@@ -88,14 +75,13 @@ export default function CourierDialog({ open, onOpenChange, order }) {
 
                 {!courierData ? (
                     <div className="space-y-4">
-                        <form className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className="block text-sm font-medium">Pickup Pincode</label>
                                 <Input
                                     name="pickup_postcode"
                                     value={formValues.pickup_postcode}
-                                    onChange={handleChange}
-                                // readOnly
+                                    readOnly
                                 />
                             </div>
                             <div>
@@ -106,89 +92,48 @@ export default function CourierDialog({ open, onOpenChange, order }) {
                                     onChange={handleChange}
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium">COD</label>
-                                <Input
-                                    name="cod"
-                                    value={formValues.cod}
-                                    readOnly
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium">Weight (Kg)</label>
-                                <Input
-                                    name="weight"
-                                    type="number"
-                                    value={formValues.weight}
-                                    onChange={handleChange}
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium">Length (cm)</label>
-                                <Input
-                                    name="length"
-                                    type="number"
-                                    value={formValues.length}
-                                    onChange={handleChange}
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium">Breadth (cm)</label>
-                                <Input
-                                    name="breadth"
-                                    type="number"
-                                    value={formValues.breadth}
-                                    onChange={handleChange}
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium">Height (cm)</label>
-                                <Input
-                                    name="height"
-                                    type="number"
-                                    value={formValues.height}
-                                    onChange={handleChange}
-                                />
-                            </div>
-                        </form>
+                        </div>
                         <DialogFooter>
                             <LoaderButton
-                                onClick={handleGetCourierId}
+                                onClick={handleCheckServiceability}
                                 loading={loading}
                             >
-                                {loading ? "Loading..." : "Fetch Couriers"}
+                                {loading ? "Checking..." : "Check Serviceability"}
                             </LoaderButton>
                         </DialogFooter>
                     </div>
                 ) : (
-                    <div className="mt-4">
-                        {list.length > 0 ? (
-                            list.map((c) => (
-                                <CourierCard
-                                    key={c.courier_company_id}
-                                    courier={c}
-                                    selectedCourier={selectedCourier}
-                                    setSelectedCourier={setSelectedCourier}
-                                />
-                            ))
+                    <div className="mt-4 space-y-4">
+                        {courierData.serviceable ? (
+                            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                                <p className="text-green-700 font-medium">✅ Delhivery services this pincode!</p>
+                                <p className="text-sm text-green-600 mt-1">
+                                    Region: {courierData.details?.district}, {courierData.details?.state}
+                                </p>
+                            </div>
                         ) : (
-                            <p className="text-center text-sm text-muted-foreground">
-                                No couriers available for these details.
-                            </p>
+                            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                                <p className="text-red-700 font-medium">❌ Not Serviceable</p>
+                                <p className="text-sm text-red-600 mt-1">Delhivery does not currently deliver to this pincode.</p>
+                            </div>
                         )}
+
+                        <div className="flex justify-between items-center mt-6">
+                            <Button variant="outline" onClick={() => setCourierData(null)}>
+                                Back
+                            </Button>
+                            {courierData.serviceable && (
+                                <LoaderButton
+                                    onClick={handlePlaceDelhiveryOrder}
+                                    loading={acceptOrder.isPending}
+                                    className="bg-primary text-white"
+                                >
+                                    Accept & Ship with Delhivery
+                                </LoaderButton>
+                            )}
+                        </div>
                     </div>
                 )}
-
-                {courierData &&
-                    <div className="flex justify-end items-center">
-                        <LoaderButton
-                            onClick={handlePlaceShiprocketOrder}
-                            loading={acceptOrder.isPending}
-                            className={'w-fit'}>
-                            Place Order on Shiprocket
-                        </LoaderButton>
-                    </div>
-                }
             </DialogContent>
         </Dialog>
     )

@@ -36,8 +36,8 @@ function ShippingDetails({ order }) {
         ["Pickup Date", formatDateTime(pickupDate)],
         ["Courier Assigned At", formatDateTime(courierAssignedAt)],
         ["Expected Delivery", formatDateTime(expectedDeliveryDate)],
-        ["Shiprocket Shipping Label", shippingLabelUrl ? <a href={shippingLabelUrl} target="_blank" rel="noreferrer" className="text-emerald-600 bg-emerald-100 rounded-md px-3 py-1">Download</a> : "—"],
-        ["Shiprocket Manifest PDF", shippingManifestUrl ? <a href={shippingManifestUrl} target="_blank" rel="noreferrer" className="text-purple-600 bg-purple-100 rounded-md px-3 py-1">Download</a> : "—"]
+        ["Shipping Label", shippingLabelUrl ? <a href={shippingLabelUrl} target="_blank" rel="noreferrer" className="text-emerald-600 bg-emerald-100 rounded-md px-3 py-1">Download</a> : "—"],
+        ["Manifest PDF", shippingManifestUrl ? <a href={shippingManifestUrl} target="_blank" rel="noreferrer" className="text-purple-600 bg-purple-100 rounded-md px-3 py-1">Download</a> : "—"]
     ]
 
 
