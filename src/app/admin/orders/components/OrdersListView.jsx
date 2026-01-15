@@ -25,6 +25,7 @@ import StatusUpdate from './StatusUpdate'
 import PaymentUpdateDialog from '@/components/PaymentUpdateDialog'
 import { BsPencil } from 'react-icons/bs'
 import Link from 'next/link'
+import EditGSTDialog from './EditGSTDialog'
 
 // Map each order status to a Badge variant
 const STATUS_VARIANTS = {
@@ -42,6 +43,20 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
     const router = useRouter()
     const [updatePayment, setUpdatePayment] = useState(false)
     const [selectedOrder, setSelectedOrder] = useState(null)
+    const [editGSTOpen, setEditGSTOpen] = useState(false)
+    const [selectedOrderForGST, setSelectedOrderForGST] = useState(null)
+    const [gstFilter, setGstFilter] = useState('all') // 'all', 'with-gst', 'without-gst'
+
+    // Filter orders based on GST presence (frontend only)
+    const filteredOrders = orders.filter(order => {
+        if (gstFilter === 'with-gst') {
+            return order.gstNumber && order.gstNumber.trim() !== '';
+        }
+        if (gstFilter === 'without-gst') {
+            return !order.gstNumber || order.gstNumber.trim() === '';
+        }
+        return true; // 'all' - show all orders
+    });
 
 
     if (error) {
@@ -70,7 +85,45 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
     const abandoned = orderType && orderType === 'abandoned';
 
     return (
-        <div>
+        <div className="space-y-4">
+            {/* GST Filter Section */}
+            <div className="flex items-center gap-3 px-4 py-3 bg-white rounded border border-gray-200">
+                <span className="text-sm font-medium text-gray-700">GST Filter:</span>
+                <div className="flex gap-2">
+                    <Button
+                        size="sm"
+                        variant={gstFilter === 'all' ? 'default' : 'outline'}
+                        onClick={() => setGstFilter('all')}
+                        className="text-xs"
+                    >
+                        All Orders ({orders.length})
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant={gstFilter === 'with-gst' ? 'default' : 'outline'}
+                        onClick={() => setGstFilter('with-gst')}
+                        className="text-xs"
+                    >
+                        With GST ({orders.filter(o => o.gstNumber && o.gstNumber.trim()).length})
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant={gstFilter === 'without-gst' ? 'default' : 'outline'}
+                        onClick={() => setGstFilter('without-gst')}
+                        className="text-xs"
+                    >
+                        Without GST ({orders.filter(o => !o.gstNumber || !o.gstNumber.trim()).length})
+                    </Button>
+                </div>
+            </div>
+
+            {/* Results Info */}
+            {gstFilter !== 'all' && (
+                <div className="px-4 py-2 bg-blue-50 border border-blue-200 rounded text-sm text-blue-800">
+                    Showing {filteredOrders.length} order{filteredOrders.length !== 1 ? 's' : ''} 
+                    {gstFilter === 'with-gst' ? ' with GST number' : ' without GST number'}
+                </div>
+            )}
             <Table className={'p-4 rounded-none shadow-none scrollbar-hide'}>
                 <TableHeader className={''}>
                     <TableRow className="bg-gray-50">
@@ -79,6 +132,7 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                         <TableHead>Name</TableHead>
                         <TableHead>Phone</TableHead>
                         <TableHead>Amount</TableHead>
+                        <TableHead>GST Number</TableHead>
                         <TableHead>Payment</TableHead>
                         {!abandoned &&
                             <TableHead>Status</TableHead>
@@ -89,7 +143,8 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                 </TableHeader>
                 <TableBody className={'scrollbar-hide'}>
                     {/* <AnimatePresence mode="wait"> */}
-                    {orders.map((o, i) => {
+                    {filteredOrders.length > 0 ? 
+                        filteredOrders.map((o, i) => {
                         const customerOrderNumber = o?.userId?.orders?.length || 0;
                         const returnedOrders = o?.userId?.orders?.filter(item => item.status === 'Returned')?.length || 0;
                         const returnPercent = customerOrderNumber > 0
@@ -149,6 +204,31 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                                     </div>
                                 </TableCell>
                                 <TableCell>₹{o.orderAmount.toFixed(2)}</TableCell>
+                                <TableCell>
+                                    <div className="flex items-center gap-2">
+                                        {o.gstNumber ? (
+                                            <span className="font-mono bg-blue-50 px-2 py-1 rounded text-xs border border-blue-200">
+                                                {o.gstNumber}
+                                            </span>
+                                        ) : (
+                                            <span className="text-gray-400 text-xs">—</span>
+                                        )}
+                                        {canEdit && (
+                                            <Button
+                                                size="icon"
+                                                variant="ghost"
+                                                className="h-6 w-6 p-0 hover:bg-gray-200"
+                                                onClick={() => {
+                                                    setSelectedOrderForGST(o)
+                                                    setEditGSTOpen(true)
+                                                }}
+                                                title="Edit GST Number"
+                                            >
+                                                <Pencil size={14} />
+                                            </Button>
+                                        )}
+                                    </div>
+                                </TableCell>
                                 <TableCell>
                                     <div className='text-xs flex flex-col gap-1 items-start'>
                                         <div className='flex gap-2 items-center justify-between'>
@@ -213,7 +293,17 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                                 </TableCell>
                             </motion.tr>
                         )
-                    })}
+                    })
+                     : (
+                        <TableRow>
+                            <TableCell colSpan="10" className="text-center py-8 text-gray-500">
+                                <div>
+                                    {gstFilter === 'with-gst' && "No orders with GST number found."}
+                                    {gstFilter === 'without-gst' && "No orders without GST number found."}
+                                </div>
+                            </TableCell>
+                        </TableRow>
+                    )}
                     {/* </AnimatePresence> */}
                 </TableBody>
             </Table>
@@ -221,6 +311,11 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                 open={updatePayment}
                 onOpenChange={setUpdatePayment}
                 order={selectedOrder}
+            />
+            <EditGSTDialog
+                open={editGSTOpen}
+                onOpenChange={setEditGSTOpen}
+                order={selectedOrderForGST}
             />
         </div>
     )

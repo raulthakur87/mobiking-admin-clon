@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import NotAuthorizedPage from '@/components/notAuthorized'
 
 function Page() {
-    const { getPaymentLinks, permissionsPayment: { canViewPayment, canAddPaymentPayment, canEditPayment, canDeletePayment } } = useOrders();
+    const { getPaymentLinks, permissionsPayment: { canViewPayment, canAddPayment, canEditPayment, canDeletePayment } } = useOrders();
     const isLoading = getPaymentLinks.isLoading;
     const linksData = getPaymentLinks?.data?.data || [];
 
@@ -49,11 +49,17 @@ function Page() {
                                                 {link.status}
                                             </Badge>
 
-                                            <OrderViewDialog order={link?.orderId}>
-                                                <Button variant="secondary" className={'h-7  border border-gray-400'}>
+                                            {link?.orderId ? (
+                                                <OrderViewDialog order={link.orderId}>
+                                                    <Button variant="secondary" className={'h-7  border border-gray-400'}>
+                                                        <Eye size={5} className='text-gray-400' />
+                                                    </Button>
+                                                </OrderViewDialog>
+                                            ) : (
+                                                <Button variant="secondary" className={'h-7  border border-gray-400'} disabled title="No order linked">
                                                     <Eye size={5} className='text-gray-400' />
                                                 </Button>
-                                            </OrderViewDialog>
+                                            )}
                                         </div>
                                     </div>
 

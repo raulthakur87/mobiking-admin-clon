@@ -329,6 +329,35 @@ const GSTBill = ({ data }) => {
     const discountedTaxAmount = totalTaxAmount * discountRatio;
     const totalAmount = discountedTaxableValue + discountedTaxAmount;
 
+    // Calculate SGST and CGST (split 50-50 for inter-state supply, adjust if needed)
+    const totalSGST = discountedTaxAmount / 2;
+    const totalCGST = discountedTaxAmount / 2;
+
+    // Group by tax rate for detailed breakdown
+    const taxByRate = {};
+    allItems.forEach(item => {
+        const adjustedTaxableValue = item.taxableValue * discountRatio;
+        const adjustedTaxAmount = item.taxAmount * discountRatio;
+        const rate = item.gstRate;
+        
+        if (!taxByRate[rate]) {
+            taxByRate[rate] = {
+                rate,
+                taxableAmount: 0,
+                sgst: 0,
+                cgst: 0,
+                totalTax: 0
+            };
+        }
+        
+        taxByRate[rate].taxableAmount += adjustedTaxableValue;
+        taxByRate[rate].sgst += adjustedTaxAmount / 2;
+        taxByRate[rate].cgst += adjustedTaxAmount / 2;
+        taxByRate[rate].totalTax += adjustedTaxAmount;
+    });
+
+    const taxRates = Object.values(taxByRate).sort((a, b) => a.rate - b.rate);
+
     const amountInWords = numberToWords(Math.floor(totalAmount)) + ' Rupees Only';
 
     return (
@@ -348,6 +377,12 @@ const GSTBill = ({ data }) => {
                         <Text style={styles.smallText}>Contact : 8587901901</Text>
                         <Text style={styles.smallText}>Email : mobiking507@gmail.com</Text>
                         <Text style={{ ...styles.smallText, marginTop: 6, fontWeight: 600 }}>GSTIN : 07BESPC8834B1ZG</Text>
+                        {/* Customer GST Number if available */}
+                        {data?.gstNumber && (
+                            <Text style={{ ...styles.smallText, marginTop: 4, color: '#0066cc', fontWeight: 600 }}>
+                                Customer GSTIN : {data.gstNumber}
+                            </Text>
+                        )}
                     </View>
 
                     <View style={styles.headerRight}>
@@ -385,46 +420,57 @@ const GSTBill = ({ data }) => {
                 {/* Items table */}
                 <View style={styles.table}>
                     <View style={{ ...styles.tableRow, ...styles.tableHeaderCell }}>
-                        <Text style={{ ...styles.tableCell, width: '6%' }}>S.No.</Text>
-                        <Text style={{ ...styles.tableCell, width: '46%', textAlign: 'left' }}>PARTICULARS</Text>
-                        <Text style={{ ...styles.tableCell, width: '12%' }}>HSN/SAC</Text>
-                        <Text style={{ ...styles.tableCell, width: '8%' }}>QTY</Text>
-                        <Text style={{ ...styles.tableCell, width: '12%' }}>UNIT PRICE</Text>
-                        <Text style={{ ...styles.tableCell, width: '8%' }}>GST</Text>
-                        <Text style={{ ...styles.tableCell, width: '8%' }}>AMOUNT</Text>
+                        <Text style={{ ...styles.tableCell, width: '5%' }}>S.No.</Text>
+                        <Text style={{ ...styles.tableCell, width: '28%', textAlign: 'left' }}>PARTICULARS</Text>
+                        <Text style={{ ...styles.tableCell, width: '10%' }}>HSN/SAC</Text>
+                        <Text style={{ ...styles.tableCell, width: '7%' }}>QTY</Text>
+                        <Text style={{ ...styles.tableCell, width: '10%' }}>Price (Ex.)</Text>
+                        <Text style={{ ...styles.tableCell, width: '8%' }}>GST%</Text>
+                        <Text style={{ ...styles.tableCell, width: '10%' }}>Taxable Val.</Text>
+                        <Text style={{ ...styles.tableCell, width: '12%' }}>Total (Inc.)</Text>
                     </View>
 
                     {/* Items */}
-                    {allItems.map((item, idx) => (
-                        <View style={styles.tableRow} key={idx}>
-                            <Text style={{ ...styles.tableCell, width: '6%' }}>{idx + 1}</Text>
-                            <Text style={{ ...styles.tableCell, width: '46%', textAlign: 'left' }}>
-                                {item.productId?.fullName || item.name}
-                            </Text>
-                            <Text style={{ ...styles.tableCell, width: '12%' }}>{item.hsn}</Text>
-                            <Text style={{ ...styles.tableCell, width: '8%' }}>{item.quantity}</Text>
-                            <Text style={{ ...styles.tableCell, width: '12%' }}>
-                                {item.exclusiveRate?.toFixed(2)}
-                            </Text>
-                            <Text style={{ ...styles.tableCell, width: '8%' }}>{item.gstRate}%</Text>
-                            <Text style={{ ...styles.tableCell, width: '8%' }}>
-                                {item.taxableValue.toFixed(2)}
-                            </Text>
-                        </View>
-                    ))}
+                    {allItems.map((item, idx) => {
+                        const adjustedTaxableValue = item.taxableValue * discountRatio;
+                        const adjustedTaxAmount = item.taxAmount * discountRatio;
+                        const adjustedInclusiveTotal = adjustedTaxableValue + adjustedTaxAmount;
+                        
+                        return (
+                            <View style={styles.tableRow} key={idx}>
+                                <Text style={{ ...styles.tableCell, width: '5%' }}>{idx + 1}</Text>
+                                <Text style={{ ...styles.tableCell, width: '28%', textAlign: 'left' }}>
+                                    {item.productId?.fullName || item.name}
+                                </Text>
+                                <Text style={{ ...styles.tableCell, width: '10%' }}>{item.hsn}</Text>
+                                <Text style={{ ...styles.tableCell, width: '7%' }}>{item.quantity}</Text>
+                                <Text style={{ ...styles.tableCell, width: '10%' }}>
+                                    {(item.exclusiveRate * discountRatio)?.toFixed(2)}
+                                </Text>
+                                <Text style={{ ...styles.tableCell, width: '8%' }}>{item.gstRate}%</Text>
+                                <Text style={{ ...styles.tableCell, width: '10%' }}>
+                                    {adjustedTaxableValue.toFixed(2)}
+                                </Text>
+                                <Text style={{ ...styles.tableCell, width: '12%' }}>
+                                    {adjustedInclusiveTotal.toFixed(2)}
+                                </Text>
+                            </View>
+                        );
+                    })}
 
                     {/* Discount row if applicable */}
                     {discountApplied > 0 && (
                         <View style={styles.tableRow}>
-                            <Text style={{ ...styles.tableCell, width: '6%' }}></Text>
-                            <Text style={{ ...styles.tableCell, width: '46%', textAlign: 'left' }}>
+                            <Text style={{ ...styles.tableCell, width: '5%' }}></Text>
+                            <Text style={{ ...styles.tableCell, width: '28%', textAlign: 'left' }}>
                                 Discount
                             </Text>
-                            <Text style={{ ...styles.tableCell, width: '12%' }}></Text>
+                            <Text style={{ ...styles.tableCell, width: '10%' }}></Text>
+                            <Text style={{ ...styles.tableCell, width: '7%' }}></Text>
+                            <Text style={{ ...styles.tableCell, width: '10%' }}></Text>
                             <Text style={{ ...styles.tableCell, width: '8%' }}></Text>
-                            <Text style={{ ...styles.tableCell, width: '12%' }}></Text>
-                            <Text style={{ ...styles.tableCell, width: '8%' }}></Text>
-                            <Text style={{ ...styles.tableCell, width: '8%', color: 'red' }}>
+                            <Text style={{ ...styles.tableCell, width: '10%' }}></Text>
+                            <Text style={{ ...styles.tableCell, width: '12%', color: 'red', fontWeight: 600 }}>
                                 -{discountApplied.toFixed(2)}
                             </Text>
                         </View>
@@ -432,16 +478,19 @@ const GSTBill = ({ data }) => {
 
                     {/* TOTAL row */}
                     <View style={{ ...styles.tableRow, borderBottomWidth: 1 }}>
-                        <Text style={{ ...styles.tableCell, width: '6%' }}></Text>
-                        <Text style={{ ...styles.tableCell, width: '46%', textAlign: 'left', fontWeight: 700 }}>TOTAL</Text>
-                        <Text style={{ ...styles.tableCell, width: '12%' }}></Text>
-                        <Text style={{ ...styles.tableCell, width: '8%' }}>
+                        <Text style={{ ...styles.tableCell, width: '5%' }}></Text>
+                        <Text style={{ ...styles.tableCell, width: '28%', textAlign: 'left', fontWeight: 700 }}>TOTAL</Text>
+                        <Text style={{ ...styles.tableCell, width: '10%' }}></Text>
+                        <Text style={{ ...styles.tableCell, width: '7%', fontWeight: 700 }}>
                             {processedItems.reduce((s, it) => s + (it.quantity || 0), 0)}
                         </Text>
-                        <Text style={{ ...styles.tableCell, width: '12%' }}></Text>
+                        <Text style={{ ...styles.tableCell, width: '10%' }}></Text>
                         <Text style={{ ...styles.tableCell, width: '8%' }}></Text>
-                        <Text style={{ ...styles.tableCell, width: '8%', fontWeight: 700 }}>
+                        <Text style={{ ...styles.tableCell, width: '10%', fontWeight: 700 }}>
                             {discountedTaxableValue.toFixed(2)}
+                        </Text>
+                        <Text style={{ ...styles.tableCell, width: '12%', fontWeight: 700 }}>
+                            {totalAmount.toFixed(2)}
                         </Text>
                     </View>
                 </View>
@@ -449,12 +498,24 @@ const GSTBill = ({ data }) => {
                 {/* Summary box */}
                 <View style={styles.rightSummaryBox}>
                     <View style={styles.summaryRow}>
-                        <Text>Sub Total</Text>
-                        <Text>₹ {discountedTaxableValue.toFixed(2)}</Text>
+                        <Text style={{ fontWeight: 600 }}>Subtotal (Ex. GST)</Text>
+                        <Text style={{ fontWeight: 600 }}>₹ {discountedTaxableValue.toFixed(2)}</Text>
                     </View>
                     <View style={styles.summaryRow}>
-                        <Text>Tax Amount (+)</Text>
-                        <Text>₹ {discountedTaxAmount.toFixed(2)}</Text>
+                        <Text>SGST @ 50%</Text>
+                        <Text>₹ {totalSGST.toFixed(2)}</Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                        <Text>CGST @ 50%</Text>
+                        <Text>₹ {totalCGST.toFixed(2)}</Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                        <Text style={{ fontWeight: 600 }}>Total Tax</Text>
+                        <Text style={{ fontWeight: 600 }}>₹ {discountedTaxAmount.toFixed(2)}</Text>
+                    </View>
+                    <View style={{ ...styles.summaryRow, borderTopWidth: 1, paddingTop: 4, marginTop: 4 }}>
+                        <Text style={{ fontWeight: 700, fontSize: 10 }}>TOTAL AMOUNT (Inc. GST)</Text>
+                        <Text style={{ fontWeight: 700, fontSize: 10 }}>₹ {totalAmount.toFixed(2)}</Text>
                     </View>
                 </View>
 
@@ -482,47 +543,61 @@ const GSTBill = ({ data }) => {
                 {/* Tax breakdown table */}
                 <View style={styles.taxTable}>
                     <View style={{ ...styles.taxRow, backgroundColor: '#eee' }}>
-                        <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>HSN/SAC</Text>
-                        <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>Taxable Amount</Text>
-                        <Text style={{ ...styles.taxCell, width: '15%', fontWeight: 700 }}>Rate</Text>
-                        <Text style={{ ...styles.taxCell, width: '15%', fontWeight: 700 }}>Amount</Text>
-                        <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>Total Tax Amount</Text>
+                        <Text style={{ ...styles.taxCell, width: '15%', fontWeight: 700 }}>HSN/SAC</Text>
+                        <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>Taxable Amount</Text>
+                        <Text style={{ ...styles.taxCell, width: '10%', fontWeight: 700 }}>GST Rate</Text>
+                        <Text style={{ ...styles.taxCell, width: '12%', fontWeight: 700 }}>SGST</Text>
+                        <Text style={{ ...styles.taxCell, width: '12%', fontWeight: 700 }}>CGST</Text>
+                        <Text style={{ ...styles.taxCell, width: '12%', fontWeight: 700 }}>Total Tax</Text>
+                        <Text style={{ ...styles.taxCell, width: '19%', fontWeight: 700 }}>Total Amount</Text>
                     </View>
 
-                    {/* Tax rows */}
-                    {allItems.map((item, i) => {
-                        const adjustedTaxableValue = item.taxableValue * discountRatio;
-                        const adjustedTaxAmount = item.taxAmount * discountRatio;
-
+                    {/* Tax rows by GST rate */}
+                    {taxRates.map((taxRate, i) => {
+                        const totalByRate = taxRate.taxableAmount + taxRate.sgst + taxRate.cgst;
                         return (
                             <View style={styles.taxRow} key={i}>
-                                <Text style={{ ...styles.taxCell, width: '25%' }}>{item.hsn}</Text>
-                                <Text style={{ ...styles.taxCell, width: '25%' }}>
-                                    ₹ {adjustedTaxableValue.toFixed(2)}
-                                </Text>
-                                <Text style={{ ...styles.taxCell, width: '15%' }}>{item.gstRate}%</Text>
                                 <Text style={{ ...styles.taxCell, width: '15%' }}>
-                                    ₹ {adjustedTaxAmount.toFixed(2)}
+                                    {allItems.filter(item => item.gstRate === taxRate.rate).map(item => item.hsn).join(', ')}
                                 </Text>
                                 <Text style={{ ...styles.taxCell, width: '20%' }}>
-                                    ₹ {adjustedTaxAmount.toFixed(2)}
+                                    ₹ {taxRate.taxableAmount.toFixed(2)}
+                                </Text>
+                                <Text style={{ ...styles.taxCell, width: '10%' }}>{taxRate.rate}%</Text>
+                                <Text style={{ ...styles.taxCell, width: '12%' }}>
+                                    ₹ {taxRate.sgst.toFixed(2)}
+                                </Text>
+                                <Text style={{ ...styles.taxCell, width: '12%' }}>
+                                    ₹ {taxRate.cgst.toFixed(2)}
+                                </Text>
+                                <Text style={{ ...styles.taxCell, width: '12%' }}>
+                                    ₹ {taxRate.totalTax.toFixed(2)}
+                                </Text>
+                                <Text style={{ ...styles.taxCell, width: '19%', fontWeight: 600 }}>
+                                    ₹ {totalByRate.toFixed(2)}
                                 </Text>
                             </View>
-                        )
+                        );
                     })}
 
                     {/* Tax totals */}
                     <View style={{ ...styles.taxRow, borderBottomWidth: 0 }}>
-                        <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>Total</Text>
-                        <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>
+                        <Text style={{ ...styles.taxCell, width: '15%', fontWeight: 700 }}>TOTAL</Text>
+                        <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>
                             ₹ {discountedTaxableValue.toFixed(2)}
                         </Text>
-                        <Text style={{ ...styles.taxCell, width: '15%' }}>-</Text>
-                        <Text style={{ ...styles.taxCell, width: '15%' }}>
+                        <Text style={{ ...styles.taxCell, width: '10%' }}>-</Text>
+                        <Text style={{ ...styles.taxCell, width: '12%', fontWeight: 700 }}>
+                            ₹ {totalSGST.toFixed(2)}
+                        </Text>
+                        <Text style={{ ...styles.taxCell, width: '12%', fontWeight: 700 }}>
+                            ₹ {totalCGST.toFixed(2)}
+                        </Text>
+                        <Text style={{ ...styles.taxCell, width: '12%', fontWeight: 700 }}>
                             ₹ {discountedTaxAmount.toFixed(2)}
                         </Text>
-                        <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>
-                            ₹ {discountedTaxAmount.toFixed(2)}
+                        <Text style={{ ...styles.taxCell, width: '19%', fontWeight: 700 }}>
+                            ₹ {totalAmount.toFixed(2)}
                         </Text>
                     </View>
                 </View>
