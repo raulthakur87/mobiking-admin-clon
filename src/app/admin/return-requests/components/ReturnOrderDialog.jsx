@@ -10,16 +10,34 @@ import {
 import { Button } from "@/components/ui/button"
 import { useOrders } from '@/hooks/useOrders'
 import LoaderButton from '@/components/custom/LoaderButton'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export default function ReturnDialog({ open, onOpenChange, order }) {
     const { returnOrder } = useOrders()
+    const [customerNumber, setCustomerNumber] = useState('')
+    const [numberError, setNumberError] = useState('')
 
     const handleReturn = () => {
         if (!order?._id) return
         try {
-            returnOrder.mutateAsync({
-                orderId: order._id,
-            })
+
+            if (!order.phoneNo) {
+                if (!customerNumber) {
+                    setNumberError("Please provide customer contact number.")
+                    return;
+                }
+                returnOrder.mutateAsync({
+                    orderId: order._id,
+                    phoneNo: customerNumber
+                })
+
+            } else {
+                returnOrder.mutateAsync({
+                    orderId: order._id,
+                })
+            }
+
             onOpenChange(false)
         } catch (error) {
             console.log(error)
@@ -39,18 +57,17 @@ export default function ReturnDialog({ open, onOpenChange, order }) {
                 </DialogHeader>
 
                 {/* Textarea for "Other" */}
-                {/* {selectedReason === "Other" && (
+                {!order.phoneNo && (
                     <div className="mt-3 space-y-1">
-                        <Label htmlFor="customReason">Please provide a reason</Label>
-                        <Textarea
-                            id="customReason"
-                            placeholder="Type your reason..."
-                            value={customReason}
-                            onChange={(e) => setCustomReason(e.target.value)}
-                            disabled={rejectOrder.isPending}
+                        <Label htmlFor="customNumber" className={'mb-2'}>Enter Customer Contact Number</Label>
+                        <Input
+                            id="customNumber"
+                            value={customerNumber}
+                            onChange={(e) => setCustomerNumber(e.target.value)}
                         />
+                        {numberError && <p className='text-red-600 text-sm'>{numberError}</p>}
                     </div>
-                )} */}
+                )}
 
                 <DialogFooter className="flex justify-end space-x-2 mt-4">
                     <Button
