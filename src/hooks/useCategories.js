@@ -41,13 +41,34 @@ export const useCategories = () => {
 
     // Update Category mutation
     const updateCategory = useMutation({
-        mutationFn: ({ id, data }) => api.put(`/categories/${id}`, data),
+        mutationFn: ({ id, data }) => api.put(`/categories/${id}`, data, {
+            timeout: 30000, // ✅ 30 second timeout for category update
+        }),
         enabled: canEdit,
+        onMutate: async ({ id, data }) => {
+            // ✅ Optimistic update - don't wait for full refetch
+            await queryClient.cancelQueries(['categories']);
+            const previousCategories = queryClient.getQueryData(['categories']);
+            
+            queryClient.setQueryData(['categories'], (old) => ({
+                ...old,
+                data: old?.data?.map(cat => 
+                    cat._id === id ? { ...cat, ...data } : cat
+                ) || []
+            }));
+            
+            return { previousCategories };
+        },
         onSuccess: () => {
-            queryClient.invalidateQueries(['categories']);
+            // ✅ Only refetch in background - don't block UI
+            queryClient.invalidateQueries(['categories'], { staleTime: 0 });
             toast.success('Category updated successfully');
         },
-        onError: (err) => {
+        onError: (err, variables, context) => {
+            // ✅ Rollback on error
+            if (context?.previousCategories) {
+                queryClient.setQueryData(['categories'], context.previousCategories);
+            }
             toast.error(err?.response?.data?.message || 'Failed to update Category');
         }
     });

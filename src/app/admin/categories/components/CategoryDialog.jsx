@@ -79,7 +79,14 @@ export default function CategoryDialog({
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const toastId = toast.loading('Uploading...');
+        // ✅ Check file size first - warn if too large
+        const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB max
+        if (file.size > MAX_FILE_SIZE) {
+            toast.error('File too large. Max 50MB allowed. Consider compressing the image.');
+            return;
+        }
+
+        const toastId = toast.loading(`Uploading... 0%`);
         try {
             setIsUploading(true);
             setUploadProgress(0);
@@ -89,13 +96,15 @@ export default function CategoryDialog({
                 // progressFraction expected 0..1 (adjust if your implementation differs)
                 const percent = Math.round((progressFraction ?? 0) * 100);
                 setUploadProgress(percent);
+                // ✅ Update toast with progress
+                toast.loading(`Uploading... ${percent}%`, { id: toastId });
             });
 
             setImage(imageUrl);
-            toast.success('Image uploaded', { id: toastId });
+            toast.success('Image uploaded successfully!', { id: toastId });
         } catch (err) {
-            console.error(err);
-            toast.error('Upload failed', { id: toastId });
+            console.error('Image upload error:', err);
+            toast.error(`Upload failed: ${err.message || 'Unknown error'}`, { id: toastId });
         } finally {
             setIsUploading(false);
             // small delay to let users see 100% if it reached there
