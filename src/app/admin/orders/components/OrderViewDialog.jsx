@@ -128,9 +128,9 @@ export function OrderViewDialog({ order, children }) {
                         <div className="flex justify-between">
                             <span>Subtotal</span><span>₹{order?.subtotal != null ? order?.subtotal?.toFixed(2) : '-'}</span>
                         </div>
-                        {/* <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span>GST</span><span>₹{order.gst ? parseFloat(order.gst).toFixed(2) : '-'}</span>
-                        </div> */}
+                        </div>
                         <div className="flex justify-between">
                             <span>Delivery Charge</span><span>₹{order?.deliveryCharge != null ? order?.deliveryCharge?.toFixed(2) : '-'}</span>
                         </div>
