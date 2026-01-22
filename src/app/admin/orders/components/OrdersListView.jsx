@@ -47,8 +47,14 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
     const [selectedOrderForGST, setSelectedOrderForGST] = useState(null)
     const [gstFilter, setGstFilter] = useState('all') // 'all', 'with-gst', 'without-gst'
 
+    // Normalize orders so GST is available as gstNumber even when backend sends gst
+    const normalizedOrders = (orders || []).map(o => ({
+        ...o,
+        gstNumber: o?.gstNumber ?? o?.gst ?? ''
+    }));
+
     // Filter orders based on GST presence (frontend only)
-    const filteredOrders = orders.filter(order => {
+    const filteredOrders = normalizedOrders.filter(order => {
         if (gstFilter === 'with-gst') {
             return order.gstNumber && order.gstNumber.trim() !== '';
         }
@@ -67,7 +73,7 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
         )
     }
 
-    if (orders.length === 0) {
+    if (normalizedOrders.length === 0) {
         return (
             <div className="p-4 text-gray-500 text-center">
                 No orders found.
@@ -96,7 +102,7 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                         onClick={() => setGstFilter('all')}
                         className="text-xs"
                     >
-                        All Orders ({orders.length})
+                        All Orders ({normalizedOrders.length})
                     </Button>
                     <Button
                         size="sm"
@@ -104,7 +110,7 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                         onClick={() => setGstFilter('with-gst')}
                         className="text-xs"
                     >
-                        With GST ({orders.filter(o => o.gstNumber && o.gstNumber.trim()).length})
+                        With GST ({normalizedOrders.filter(o => o.gstNumber && o.gstNumber.trim()).length})
                     </Button>
                     <Button
                         size="sm"
@@ -112,7 +118,7 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                         onClick={() => setGstFilter('without-gst')}
                         className="text-xs"
                     >
-                        Without GST ({orders.filter(o => !o.gstNumber || !o.gstNumber.trim()).length})
+                        Without GST ({normalizedOrders.filter(o => !o.gstNumber || !o.gstNumber.trim()).length})
                     </Button>
                 </div>
             </div>
