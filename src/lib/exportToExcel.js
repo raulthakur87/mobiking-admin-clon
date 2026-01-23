@@ -8,7 +8,16 @@ export function exportToExcel(columns, data, filename = 'report.xlsx') {
   // Map objects to only those keys, in order
   const rows = data.map((row) =>
     headers.reduce((acc, key) => {
-      acc[key] = row[key]
+      let value = row[key]
+      // Handle null/undefined GST values - show empty instead of 0
+      if (key === 'gst' && (!value || value === '')) {
+        acc[key] = ''
+      } else if (key === 'gst' && typeof value === 'string') {
+        // Ensure GST is trimmed and uppercase
+        acc[key] = value.trim().toUpperCase()
+      } else {
+        acc[key] = value
+      }
       return acc
     }, {})
   )
