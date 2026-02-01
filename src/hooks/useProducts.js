@@ -69,6 +69,25 @@ export const useProducts = () => {
         }
     });
 
+    const getStockHistoryByProductQuery = (id) => useQuery({
+        queryKey: ['stock', id],
+        queryFn: async () => {
+            const res = await api.get(`/products/stock/${id}`);
+            const data = res.data?.data;
+            // console.log("Stock History ",data);
+
+            if (!data || data.message === 'Stock History not found') {
+                throw new Error('Stock History not found');
+            }
+
+            return data;
+        },
+        staleTime: 1000 * 60 * 5,
+        onError: (err) => {
+            toast.error(err?.response?.data?.message || 'Failed to fetch Stock History');
+        }
+    });
+
     const getProductByIdQuery = (id) => useQuery({
         queryKey: ['product', id],
         queryFn: async () => {
@@ -151,7 +170,8 @@ export const useProducts = () => {
     // });
 
     return {
-        productsQuery, createProduct, getProductQuery, updateProduct, addProductStock,
+        productsQuery, createProduct, getProductQuery, 
+        updateProduct, addProductStock, getStockHistoryByProductQuery,
         // deleteProduct,
         productsPaginationQuery, updateProductStatus, availableProductsQuery, getProductByIdQuery,
         permissions: {
