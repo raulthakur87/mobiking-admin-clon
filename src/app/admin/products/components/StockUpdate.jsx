@@ -304,7 +304,7 @@ function StockUpdate({ open, onOpenChange, product }) {
                         </TableCell>
 
                         <TableCell>
-                          {s.vendor ? `₹${s.vendor}` : "-"}
+                          {s.vendor ? `${s.vendor}` : "-"}
                         </TableCell>
 
                         <TableCell>{s.orderId || "-"}</TableCell>
