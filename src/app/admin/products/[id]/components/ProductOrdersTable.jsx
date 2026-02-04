@@ -97,7 +97,7 @@ export default function ProductOrdersTable({ product = {}, orders = [] }) {
                                     Object.entries(count).map(([status, qty]) => (
                                         <p className={`text-sm font-medium ${
                                             status == "New" || status == "Accepted" || status == "Delivered" || 
-                                            status == "shipped" || status == "Hold" || 
+                                            status == "Shipped" || status == "Hold" || 
                                             status == "RTO Initiated" || status == "RTO In-Transit" || status == "RTO" 
                                             ? "text-green-600"    
                                             : "text-red-600"
