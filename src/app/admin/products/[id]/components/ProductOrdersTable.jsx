@@ -95,7 +95,13 @@ export default function ProductOrdersTable({ product = {}, orders = [] }) {
                             <div className='flex gap-4 items-center'>
                                 {
                                     Object.entries(count).map(([status, qty]) => (
-                                        <p className='text-sm font-medium text-red-800' key={status}>{status}: {qty}</p>
+                                        <p className={`text-sm font-medium ${
+                                            status == "New" || status == "Accepted" || status == "Delivered" || 
+                                            status == "shipped" || status == "Hold" || 
+                                            status == "RTO Initiated" || status == "RTO In-Transit" || status == "RTO" 
+                                            ? "text-green-600"    
+                                            : "text-red-600"
+                                        }`} key={status}>{status}: {qty}</p>
                                     ))
                                 }
                             </div>
