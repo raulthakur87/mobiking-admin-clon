@@ -260,6 +260,7 @@ function StockUpdate({ open, onOpenChange, product }) {
                     <TableHead>Qty</TableHead>
                     <TableHead>Stock</TableHead>
                     <TableHead>Price</TableHead>
+                    <TableHead>Vendor</TableHead>
                     <TableHead>Order</TableHead>
                     <TableHead>Date</TableHead>
                   </TableRow>
@@ -300,6 +301,10 @@ function StockUpdate({ open, onOpenChange, product }) {
 
                         <TableCell>
                           {s.purchasePrice ? `₹${s.purchasePrice}` : "-"}
+                        </TableCell>
+
+                        <TableCell>
+                          {s.vendor ? `₹${s.vendor}` : "-"}
                         </TableCell>
 
                         <TableCell>{s.orderId || "-"}</TableCell>
