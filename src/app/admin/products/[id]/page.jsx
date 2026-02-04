@@ -14,7 +14,7 @@ function page() {
     const { data: resp, isLoading, error } = getProductByIdQuery(id)
     const product = resp?.data || {};
 
-    console.log(product)
+    // console.log(product)
 
     if (isLoading) return (
         <InnerDashboardLayout>
@@ -38,7 +38,7 @@ function page() {
                         <div className="bg-white p-2 border border-gray-200">
                             <h2 className="text-lg font-bold text-gray-900">Orders</h2>
                         </div>
-                        <ProductOrdersTable orders={product?.orders} />
+                        <ProductOrdersTable product={product} orders={product?.orders} />
                     </div>
                 }
             </div>

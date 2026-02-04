@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import {
     Table,
@@ -31,7 +31,7 @@ const STATUS_VARIANTS = {
     Hold: 'secondary',
 }
 
-export default function ProductOrdersTable({ orders = [] }) {
+export default function ProductOrdersTable({ product = {}, orders = [] }) {
 
     if (orders?.length === 0) {
         return (
@@ -41,8 +41,68 @@ export default function ProductOrdersTable({ orders = [] }) {
         )
     }
 
+    const calculateVariantLevelOrders = (variants, orders) => {
+        // console.log("Product",product?._id)
+        const filteredOrders = orders.map(od => {
+            // console.log("items: ",od?.items)
+            return {
+                orderId: od?.orderId,
+                status: od?.status,
+                items: od?.items?.filter(it => it?.productId?._id?.toString() == product?._id?.toString())?.map(it => ({ ...it, productId: it?.productId?._id }))
+
+            }
+        });
+        // console.log("filtered Orders: ",filteredOrders);
+        let variantSort = Object.keys(variants)?.map(vr => ({
+            [vr]: filteredOrders?.map(od => {
+                if (od?.items?.some(it => it?.variantName == vr)) {
+                    const vrItem = od?.items?.filter(it => it?.variantName == vr)[0];
+                    return {
+                        id: od?.orderId,
+                        status: od?.status,
+                        qty: vrItem?.quantity
+                    }
+                }
+                return null;
+            }).filter(od => true && od)
+        }))
+        // console.log("Variants Sort: ",variantSort);
+        variantSort = variantSort?.map(variant => Object.entries(variant)?.map(([vr, odrs]) => {
+            const orderMap = {}
+            odrs.forEach(odr => {
+                orderMap[odr?.status] = orderMap[odr?.status] ? (orderMap[odr?.status] + odr?.qty) : odr?.qty
+            });
+            // console.log("orderMap:",orderMap);
+            return {
+                name: vr,
+                count: orderMap
+            }
+        })[0]
+        )
+        // console.log("Variants Sort: ",variantSort);
+        return variantSort;
+
+    }
+
+
     return (
         <div>
+            <div className='bg-white py-4'>
+                {
+                    product?.variants && orders && calculateVariantLevelOrders(product?.variants, orders)?.map(({ name, count }) => (
+                        <div className="flex gap-2 bg-white px-2" key={name}>
+                            <p className='font-semibold text-blue-700'>{name}:</p>
+                            <div className='flex gap-4 items-center'>
+                                {
+                                    Object.entries(count).map(([status, qty]) => (
+                                        <p className='text-sm font-medium text-red-800' key={status}>{status}: {qty}</p>
+                                    ))
+                                }
+                            </div>
+                        </div>
+                    ))
+                }
+            </div>
             <Table className={'p-4 rounded-none shadow-none scrollbar-hide'}>
                 <TableHeader className={''}>
                     <TableRow className="bg-gray-50">
