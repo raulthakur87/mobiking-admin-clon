@@ -89,7 +89,7 @@ export default function ProductsListView({
                         {products?.map((product, index) => (
                             <TableRow
                                 key={product?._id || index}
-                                className={`${product?.stockCorrected ? "bg-yellow-200" : "even:bg-gray-50 hover:bg-gray-100"} transition`}
+                                className={`${product?.stockCorrected ? "bg-yellow-200 hover:bg-yellow-200" : "even:bg-gray-50 hover:bg-gray-100"} transition`}
                             >
                                 {/* 1. Index */}
                                 <TableCell className=" text-sm">
