@@ -2,12 +2,18 @@ import axios from 'axios'
 import useShiprocketAuth from '@/store/useShiprocketAuth' // adjust path as needed
 
 const loginDetails = {
-    email: "abhay.gupta.maverick@gmail.com",
-    password: "Ou&3fTlpB*%&wrz9",
+    email: "mobiking150725@gmail.com",
+    password: "tBA8C8VPA$gRKo5%",
 }
+
+// const loginDetails = {
+//     email: `${process.env.NEXT_PUBLIC_SHIPROCKET_EMAIL}`,
+//     password: `${process.env.NEXT_PUBLIC_SHIPROCKET_PASSWORD}`,
+// }
 
 export const shiprocketLogin = async () => {
     try {
+        // console.log(loginDetails)
         const response = await axios.post(
             'https://apiv2.shiprocket.in/v1/external/auth/login',
             loginDetails

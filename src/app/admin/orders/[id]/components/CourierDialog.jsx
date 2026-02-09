@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import {
     Dialog,
     DialogContent,
@@ -42,9 +42,17 @@ export default function CourierDialog({ open, onOpenChange, order }) {
         setLoading(true)
         try {
             const loginData = await shiprocketLogin()
+            // console.log(formValues)
             const res = await getCouriersList({
                 token: loginData?.token,
-                data: formValues,
+                data: {
+                    pickup_postcode: Number(formValues.pickup_postcode),
+                    delivery_postcode: Number(formValues.delivery_postcode),
+                    cod: Number(formValues.cod),
+                    weight: Number(formValues.weight),
+                    // declared_value: 500
+                    is_recommendation_enabled:1
+                },
             })
             //   console.log(res?.data)
 
@@ -58,6 +66,10 @@ export default function CourierDialog({ open, onOpenChange, order }) {
             setLoading(false)
         }
     }
+
+    useEffect(() => {
+        setCourierData(null);
+    }, [onOpenChange])
 
     const list = courierData?.available_courier_companies || []
 
@@ -76,7 +88,7 @@ export default function CourierDialog({ open, onOpenChange, order }) {
         }
     }
 
-    console.log(courierData)
+    // console.log(courierData)
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[900px] min-h-[50vh] max-h-[90vh] overflow-auto">

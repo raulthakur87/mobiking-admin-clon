@@ -30,7 +30,7 @@ function page() {
     const [rejectOpen, setRejectOpen] = useState(false)
     const [cancelOpen, setCancelOpen] = useState(false)
 
-    const { getSingleOrderQuery, onlyAdmin,  permissions: { canView, canAdd, canEdit, canDelete } } = useOrders()
+    const { getSingleOrderQuery, onlyAdmin, permissions: { canView, canAdd, canEdit, canDelete } } = useOrders()
     const { data: orderResp, isLoading, error } = getSingleOrderQuery(id)
     const order = orderResp?.data || {}
 
@@ -122,23 +122,26 @@ function page() {
                 {/* Upper Details */}
                 <UpperDetailss order={order} admin={isAdmin} canEdit={canEdit} />
                 <PaymentDetails order={order} />
-                <PersonalDetails order={order} canEdit={canEdit}/>
+                <PersonalDetails order={order} canEdit={canEdit} />
                 <ItemsTable
                     order={order}
                     isNewOrder={isNewOrder}
                     canEdit={canEdit}
                 />
                 {order?.shipmentId &&
-                    <ShippingDetails order={order}/>
+                    <ShippingDetails order={order} />
                 }
 
                 <Scans order={order} />
             </div>
-            <CourierDialog
-                open={courierOpen}
-                onOpenChange={setCourierOpen}
-                order={order}
-            />
+            {
+                courierOpen &&
+                <CourierDialog
+                    open={courierOpen}
+                    onOpenChange={setCourierOpen}
+                    order={order}
+                />
+            }
             <RejectDialog
                 open={rejectOpen}
                 onOpenChange={setRejectOpen}

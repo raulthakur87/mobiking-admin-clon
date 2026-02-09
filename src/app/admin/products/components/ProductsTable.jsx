@@ -63,8 +63,6 @@ export default function ProductsListView({
         );
     }
 
-    // console.log(products)
-
     return (
         <section className="w-full">
             <div className="overflow-x-auto rounded-md border border-gray-200">
@@ -74,7 +72,6 @@ export default function ProductsListView({
                             <TableHead className="w-[50px]">#</TableHead>
                             <TableHead className="">Quickers</TableHead>
                             <TableHead className="">Image</TableHead>
-{/*                             <TableHead className="">Brand</TableHead> */}
                             <TableHead className="">Full Name</TableHead>
                             <TableHead className="">Category</TableHead>
                             <TableHead className="">Price</TableHead>
@@ -195,7 +192,7 @@ export default function ProductsListView({
                                         {product?.category?.name}
                                     </div>
                                 </TableCell>
-
+                            
                                 {/* price */}
                                 <TableCell className="">
                                     <div className=' text-xs'>
