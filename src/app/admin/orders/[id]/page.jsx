@@ -22,6 +22,7 @@ import CancelDialog from "../components/CancelDialog";
 import UpdateStatus from "./components/UpdateStatus";
 import Link from "next/link";
 import GSTBillDownload from "@/components/GSTBill";
+import ReturnShippingDetails from "./components/ReturnShippingDetails";
 
 function page() {
     const params = useParams();
@@ -128,6 +129,11 @@ function page() {
                     isNewOrder={isNewOrder}
                     canEdit={canEdit}
                 />
+                
+                {order?.returnData &&
+                    <ReturnShippingDetails order={order} />
+                }
+                
                 {order?.shipmentId &&
                     <ShippingDetails order={order} />
                 }

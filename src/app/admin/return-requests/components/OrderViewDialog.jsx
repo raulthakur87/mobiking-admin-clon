@@ -197,6 +197,7 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
                                     <Button variant="outline" onClick={() => { setReturnDialog(true) }}>
                                         {
                                             (
+                                                !order?.returnData?.pickupScheduled &&
                                                 order?.returnData?.awb_code &&
                                                 order?.returnData?.courier_name &&
                                                 order?.returnData?.assigned_date_time?.date
