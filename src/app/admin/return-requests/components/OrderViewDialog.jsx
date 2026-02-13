@@ -70,7 +70,7 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
                     </DialogHeader>
 
                     {/* Customer & Shipping Info */}
-                    <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 text-sm">
+                    <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2 text-sm">
                         <div>
                             <h4 className="font-medium">Customer</h4>
                             <p><strong>Name:</strong> {safe(order?.name)}</p>
@@ -90,6 +90,33 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
                             </p>
                         </div>
                     </section>
+
+                    <hr />
+
+                    {/* Return Shipping Data */}
+                    {order?.returnData && order?.returnData?.isReturnInitiated && (
+                        <section className="mb-2 text-sm">
+                            <h4 className="font-bold mb-2">Return Shipment Details:</h4>
+                            <div className="flex flex-col gap-1 border rounded p-2">
+                                <p><strong>Ship Status:</strong> {safe(order?.returnData?.shippingStatus || order?.shippingStatus)}</p>
+                                <p><strong>Shiprocket Return Order Id:</strong> {safe(order?.returnData?.orderId)}</p>
+                                <p><strong>Courier Name:</strong> {safe(order?.returnData?.courier_name)}</p>
+                                <p><strong>Courier Assigned At:</strong>{' '}{
+                                    order?.returnData?.assigned_date_time
+                                        ? format(new Date(order?.returnData?.assigned_date_time?.date), 'dd MMM yyyy, hh:mm a')
+                                        : '-'
+                                }</p>
+                                <p><strong>AWB:</strong> {safe(order?.returnData?.awb_code)}</p>
+                                <p>
+                                    <strong>Pickup Scheduled At:</strong>{' '}
+                                    {
+                                        order?.returnData?.pickup_scheduled_date
+                                            ? format(new Date(order?.returnData?.pickup_scheduled_date), 'dd MMM yyyy') : 'Not Scheduled Yet'
+                                    }
+                                </p>
+                            </div>
+                        </section>
+                    )}
 
                     {/* Items Table */}
                     <Table className="text-sm">
@@ -135,7 +162,7 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
 
                     {/* Requests History */}
                     {order?.requests && order?.requests?.length > 0 && (
-                        <section className="mt-6 text-sm">
+                        <section className="mt-4 text-sm">
                             <h4 className="font-medium mb-2">Request History</h4>
                             <ul className="space-y-2">
                                 {order.requests.map((r, i) => (
@@ -162,12 +189,27 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
                         {
                             canEditReturn &&
                             order?.requests && order?.requests?.length > 0
-                            && lastRequestOf(order).type === 'Return' && lastRequestOf(order).isRaised && lastRequestOf(order).status === 'Pending'
-                            && <div className=" flex flex-col gap-1">
-                                <p className='text-sm text-gray-500'>Return Request</p>
+                            && lastRequestOf(order).type === 'Return' && lastRequestOf(order).isRaised && lastRequestOf(order).status !== 'Rejected'
+                            && !order?.returnData?.pickupScheduled &&
+                            <div className=" flex flex-col gap-1">
+                                <p className='text-sm text-gray-500'>Return Order Request</p>
                                 <div className=" flex gap-1">
-                                    <Button variant="outline" onClick={() => { setReturnDialog(true) }}>Accept</Button>
-                                    <Button variant="outline" onClick={() => { setReturnRejectDialog(true) }}>Reject</Button>
+                                    <Button variant="outline" onClick={() => { setReturnDialog(true) }}>
+                                        {
+                                            (
+                                                order?.returnData?.awb_code &&
+                                                order?.returnData?.courier_name &&
+                                                order?.returnData?.assigned_date_time?.date
+                                            ) ? "Schedule Pickup"
+                                                : order?.returnData?.order_id
+                                                    ? "Assign Courier"
+                                                    : "Accept"
+                                        }
+                                    </Button>
+                                    {
+                                        !order?.returnData?.isReturnInitiated &&
+                                        <Button variant="outline" onClick={() => { setReturnRejectDialog(true) }}>Reject</Button>
+                                    }
                                 </div>
                             </div>
                         }

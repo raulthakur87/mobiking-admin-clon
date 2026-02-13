@@ -185,8 +185,8 @@ export const useOrders = () => {
   });
 
   const returnOrder = useMutation({
-    mutationFn: ({ orderId }) =>
-      api.post("/orders/return", { orderId }),
+    mutationFn: (data) =>
+      api.post(`/orders/return${data?.path}`, data?.payload),
     onSuccess: () => {
       toast.success("Order return placed!");
       queryClient.invalidateQueries({ queryKey: ["order"] });

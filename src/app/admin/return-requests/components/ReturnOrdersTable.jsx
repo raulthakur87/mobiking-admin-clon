@@ -135,9 +135,40 @@ export default function ReturnOrdersTable({ error, orders = [], canEditReturn })
                                     </TableCell>
 
                                     <TableCell>
-                                        <Badge variant={'secondary'}>
-                                            {o?.requests[o?.requests.length - 1]?.status}
+                                        <div className='flex flex-col gap-1'>
+                                            <Badge variant={'secondary'}>
+                                            {
+                                                o?.requests[o?.requests.length - 1]?.status == "Rejected"
+                                                    ? "Rejected"
+                                                    : o?.requests[o?.requests.length - 1]?.status == "Pending"
+                                                        ? "Pending"
+                                                        : 
+                                                        o?.returnData?.pickupScheduled ? "Accepted"
+                                                        : (
+                                                            o?.returnData?.awb_code &&
+                                                            o?.returnData?.courier_name &&
+                                                            o?.returnData?.assigned_date_time?.date
+                                                        ) ? "Courier Assigned"
+                                                            : o?.returnData?.order_id
+                                                                ? "Return Order Created"
+                                                                : "Pending"
+                                            }
                                         </Badge>
+                                        { o?.requests[o?.requests.length - 1]?.status == "Accepted" &&
+                                            <span className='text-xs px-2 text-gray-500 font-medium'>
+                                                {
+                                                    o?.returnData?.pickupScheduled ? "Pickup Scheduled"
+                                                    : (o?.returnData?.awb_code &&
+                                                        o?.returnData?.courier_name &&
+                                                        o?.returnData?.assigned_date_time?.date
+                                                    ) ? "Schedule Pickup Now"
+                                                        : o?.returnData?.order_id
+                                                            ? "Assign Courier Now"
+                                                            : "Accept and Create Order Now"
+                                                }
+                                            </span>
+                                        }
+                                        </div>
                                     </TableCell>
 
                                     {/* action buttons */}
