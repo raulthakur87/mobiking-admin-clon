@@ -32,41 +32,41 @@ export default function ReturnDialog({ open, onOpenChange, order }) {
                 return;
             }
 
-            // let payload = {
-            //     orderId: order._id,
-            // }
+            let payload = {
+                orderId: order._id,
+            }
 
-            // if (order?.returnData?.pickupScheduled) {
-            //     return;
-            // }
-            // else if ( // Courier Assigned but Pickup not scheduled
-            //     order?.returnData?.awb_code &&
-            //     order?.returnData?.courier_name &&
-            //     order?.returnData?.assigned_date_time?.date
-            // ) {
-            //     response = await returnOrder.mutateAsync(
-            //         {
-            //             payload,
-            //             path: "/pickup/schedule"
-            //         }
-            //     )
-            //     // console.log("Return Pickup response: ", returnOrderPickup);
+            if (order?.returnData?.pickupScheduled) {
+                return;
+            }
+            else if ( // Courier Assigned but Pickup not scheduled
+                order?.returnData?.awb_code &&
+                order?.returnData?.courier_name &&
+                order?.returnData?.assigned_date_time?.date
+            ) {
+                response = await returnOrder.mutateAsync(
+                    {
+                        payload,
+                        path: "/pickup/schedule"
+                    }
+                )
+                // console.log("Return Pickup response: ", returnOrderPickup);
 
-            // }
-            // else if (order?.returnData?.order_id) { //Order created but courier not assigned
+            }
+            else if (order?.returnData?.order_id) { //Order created but courier not assigned
 
-            //     setCourierDialogOpen(true);
+                setCourierDialogOpen(true);
 
-            // } else { //order not created on shiprocket yet
+            } else { //order not created on shiprocket yet
 
-            //     if (!order.phoneNo && customerNumber) payload.phoneNo = customerNumber;
-            //     response = await returnOrder.mutateAsync(
-            //         {
-            //             payload,
-            //             path: "/accept"
-            //         }
-            //     )
-            // }
+                if (!order.phoneNo && customerNumber) payload.phoneNo = customerNumber;
+                response = await returnOrder.mutateAsync(
+                    {
+                        payload,
+                        path: "/accept"
+                    }
+                )
+            }
 
             // console.log("Return Order response: ", response);
 
