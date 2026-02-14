@@ -143,7 +143,7 @@ export default function ReturnOrdersTable({ error, orders = [], canEditReturn })
                                                     : o?.requests[o?.requests.length - 1]?.status == "Pending"
                                                         ? "Pending"
                                                         : 
-                                                        o?.returnData?.pickupScheduled ? "Accepted"
+                                                        (o?.returnData?.pickupScheduled || o?.returnData?.pickup_generated) ? "Accepted"
                                                         : (
                                                             o?.returnData?.awb_code &&
                                                             o?.returnData?.courier_name &&
@@ -157,7 +157,7 @@ export default function ReturnOrdersTable({ error, orders = [], canEditReturn })
                                         { o?.requests[o?.requests.length - 1]?.status == "Accepted" &&
                                             <span className='text-xs px-2 text-gray-500 font-medium'>
                                                 {
-                                                    o?.returnData?.pickupScheduled ? "Pickup Scheduled"
+                                                    (o?.returnData?.pickupScheduled || o?.returnData?.pickup_generated) ? "Pickup Scheduled"
                                                     : (o?.returnData?.awb_code &&
                                                         o?.returnData?.courier_name &&
                                                         o?.returnData?.assigned_date_time?.date

@@ -36,7 +36,7 @@ export default function ReturnDialog({ open, onOpenChange, order }) {
                 orderId: order._id,
             }
 
-            if (order?.returnData?.pickupScheduled) {
+            if (order?.returnData?.pickupScheduled || order?.returnData?.pickup_generated) {
                 return;
             }
             else if ( // Courier Assigned but Pickup not scheduled
@@ -109,6 +109,7 @@ export default function ReturnDialog({ open, onOpenChange, order }) {
                     <DialogTitle>
                         {
                             (
+                                !(order?.returnData?.pickupScheduled || order?.returnData?.pickup_generated) &&
                                 order?.returnData?.awb_code &&
                                 order?.returnData?.courier_name &&
                                 order?.returnData?.assigned_date_time?.date
@@ -172,6 +173,7 @@ export default function ReturnDialog({ open, onOpenChange, order }) {
                     >
                         {
                             (
+                                !(order?.returnData?.pickupScheduled || order?.returnData?.pickup_generated) &&
                                 order?.returnData?.awb_code &&
                                 order?.returnData?.courier_name &&
                                 order?.returnData?.assigned_date_time?.date

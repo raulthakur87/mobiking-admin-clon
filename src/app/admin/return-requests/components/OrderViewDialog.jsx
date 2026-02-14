@@ -94,7 +94,7 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
                     <hr />
 
                     {/* Return Shipping Data */}
-                    {order?.returnData && order?.returnData?.isReturnInitiated && (
+                    {order?.returnData && (
                         <section className="mb-2 text-sm">
                             <h4 className="font-bold mb-2">Return Shipment Details:</h4>
                             <div className="flex flex-col gap-1 border rounded p-2">
@@ -190,14 +190,14 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
                             canEditReturn &&
                             order?.requests && order?.requests?.length > 0
                             && lastRequestOf(order).type === 'Return' && lastRequestOf(order).isRaised && lastRequestOf(order).status !== 'Rejected'
-                            && !order?.returnData?.pickupScheduled &&
+                            && !(order?.returnData?.pickupScheduled || order?.returnData?.pickup_generated) &&
                             <div className=" flex flex-col gap-1">
                                 <p className='text-sm text-gray-500'>Return Order Request</p>
                                 <div className=" flex gap-1">
                                     <Button variant="outline" onClick={() => { setReturnDialog(true) }}>
                                         {
                                             (
-                                                !order?.returnData?.pickupScheduled &&
+                                                !(order?.returnData?.pickupScheduled || order?.returnData?.pickup_generated) &&
                                                 order?.returnData?.awb_code &&
                                                 order?.returnData?.courier_name &&
                                                 order?.returnData?.assigned_date_time?.date

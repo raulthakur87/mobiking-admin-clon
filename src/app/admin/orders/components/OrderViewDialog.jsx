@@ -98,7 +98,7 @@ export function OrderViewDialog({ order, children }) {
                     </section>
 
                     {/* Return Shipping Data */}
-                    {order?.returnData && order?.returnData?.isReturnInitiated && (
+                    {order?.returnData && order?.returnData && (
                         <section className="mb-2 text-sm">
                             <h4 className="font-bold mb-2">Return Shipment Details:</h4>
                             <div className="flex flex-col gap-1 border rounded p-2">
@@ -215,7 +215,8 @@ export function OrderViewDialog({ order, children }) {
                         {/* cancel order */}
                         {order?.requests && order?.requests?.length > 0
                             && lastRequestOf(order).type === 'Cancel' && lastRequestOf(order).isRaised
-                            && lastRequestOf(order).status === 'Pending' && !order?.returnData?.isReturnInitiated
+                            && lastRequestOf(order).status === 'Pending' && !order?.returnData
+                            && !(order?.returnData?.pickupScheduled || order?.returnData?.pickup_generated)
                             && <div className=" flex flex-col gap-1">
                                 <p className='text-sm text-gray-500'>Cancel Request</p>
                                 <div className=" flex gap-1">
