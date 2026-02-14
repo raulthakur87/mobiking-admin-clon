@@ -76,7 +76,7 @@ export function OrderViewDialog({ order, children }) {
                     </DialogHeader>
 
                     {/* Customer & Shipping Info */}
-                    <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 text-sm">
+                    <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2 text-sm">
                         <div>
                             <Badge variant={'secondary'} className={'mb-1'}>Customer Details</Badge>
                             <p><strong>Name:</strong> {safe(order?.name)}</p>
@@ -96,6 +96,31 @@ export function OrderViewDialog({ order, children }) {
                             </p>
                         </div>
                     </section>
+
+                    {/* Return Shipping Data */}
+                    {order?.returnData && order?.returnData?.isReturnInitiated && (
+                        <section className="mb-2 text-sm">
+                            <h4 className="font-bold mb-2">Return Shipment Details:</h4>
+                            <div className="flex flex-col gap-1 border rounded p-2">
+                                <p><strong>Ship Status:</strong> {safe(order?.returnData?.shippingStatus || order?.shippingStatus)}</p>
+                                <p><strong>Shiprocket Return Order Id:</strong> {safe(order?.returnData?.orderId)}</p>
+                                <p><strong>Courier Name:</strong> {safe(order?.returnData?.courier_name)}</p>
+                                <p><strong>Courier Assigned At:</strong>{' '}{
+                                    order?.returnData?.assigned_date_time
+                                        ? format(new Date(order?.returnData?.assigned_date_time?.date), 'dd MMM yyyy, hh:mm a')
+                                        : '-'
+                                }</p>
+                                <p><strong>AWB:</strong> {safe(order?.returnData?.awb_code)}</p>
+                                <p>
+                                    <strong>Pickup Scheduled At:</strong>{' '}
+                                    {
+                                        order?.returnData?.pickup_scheduled_date
+                                            ? format(new Date(order?.returnData?.pickup_scheduled_date), 'dd MMM yyyy') : 'Not Scheduled Yet'
+                                    }
+                                </p>
+                            </div>
+                        </section>
+                    )}
 
                     {/* Items Table */}
                     <Table className="text-sm">
@@ -189,7 +214,8 @@ export function OrderViewDialog({ order, children }) {
 
                         {/* cancel order */}
                         {order?.requests && order?.requests?.length > 0
-                            && lastRequestOf(order).type === 'Cancel' && lastRequestOf(order).isRaised && lastRequestOf(order).status === 'Pending'
+                            && lastRequestOf(order).type === 'Cancel' && lastRequestOf(order).isRaised
+                            && lastRequestOf(order).status === 'Pending' && !order?.returnData?.isReturnInitiated
                             && <div className=" flex flex-col gap-1">
                                 <p className='text-sm text-gray-500'>Cancel Request</p>
                                 <div className=" flex gap-1">
