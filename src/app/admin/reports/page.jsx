@@ -91,6 +91,9 @@ const paymentStatus = ['Pending', 'Paid'];
 const type = ['regular', 'app&pos', 'web&pos', 'app', 'web', 'pos', 'abandoned']
 const status = ["New", "Accepted", "Rejected", "Shipped", "Delivered", "Cancelled", "Returned", "Replaced", "Hold"]
 
+const userTypeOptions = ["frequent", "oneOrder", "noOrder"]
+const productTypeOptions = ["fast", "slow", "non"]
+
 const formatDate = (date) => {
     if (!date) return undefined
     return date.toISOString().split("T")[0]
@@ -451,6 +454,108 @@ export default function Page() {
                                 </PCard>
                             </>
                         )}
+
+                        {/* USER FILTERS */}
+                        {selectedModel === "User" && (
+                            <>
+                                {/* Date Range */}
+                                <PCard>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {["startDate", "endDate"].map((name, i) => (
+                                            <FormField
+                                                key={name}
+                                                control={control}
+                                                name={name}
+                                                render={({ field }) => (
+                                                    <FormItem className="flex flex-col">
+                                                        <FormLabel className="font-bold">
+                                                            {i === 0 ? "From Date" : "To Date"}
+                                                        </FormLabel>
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                <FormControl>
+                                                                    <Button
+                                                                        variant="outline"
+                                                                        className={`w-full pl-3 text-left font-normal ${!field.value && "text-muted-foreground"
+                                                                            }`}
+                                                                    >
+                                                                        {field.value || "Pick a date"}
+                                                                    </Button>
+                                                                </FormControl>
+                                                            </PopoverTrigger>
+                                                            <PopoverContent align="start" className="p-0">
+                                                                <Calendar
+                                                                    mode="single"
+                                                                    selected={field.value ? new Date(field.value) : undefined}
+                                                                    onSelect={(date) => field.onChange(formatDate(date))}
+                                                                    initialFocus
+                                                                />
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        ))}
+                                    </div>
+                                </PCard>
+
+                                {/* User Type */}
+                                <PCard>
+                                    <FormField
+                                        control={control}
+                                        name="type"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="font-bold">User Type</FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger className="w-full">
+                                                            <SelectValue placeholder="Select user type" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        {userTypeOptions.map((t) => (
+                                                            <SelectItem key={t} value={t}>
+                                                                {t}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            </FormItem>
+                                        )}
+                                    />
+                                </PCard>
+                            </>
+                        )}
+
+                        {/* PRODUCT FILTERS */}
+                        {/* {selectedModel === "Product" && (
+                            <PCard>
+                                <FormField
+                                    control={control}
+                                    name="type"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel className="font-bold">Product Type</FormLabel>
+                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                <FormControl>
+                                                    <SelectTrigger className="w-full">
+                                                        <SelectValue placeholder="Select product type" />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {productTypeOptions.map((t) => (
+                                                        <SelectItem key={t} value={t}>
+                                                            {t}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </FormItem>
+                                    )}
+                                />
+                            </PCard>
+                        )} */}
 
                     </form>
                 </Form>
