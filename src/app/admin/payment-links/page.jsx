@@ -22,6 +22,7 @@ function Page() {
 
     if (!canViewPayment) return <NotAuthorizedPage />
 
+    // console.log(linksData)
     return (
         <InnerDashboardLayout>
             <div className="flex items-center justify-between w-full mb-4">
@@ -78,10 +79,10 @@ function Page() {
                                     </div>
 
                                     <p className="text-xs text-gray-400 mt-3">
-                                        Created: {format(new Date(link.createdAt).toLocaleString(), 'dd MMM, yyyy hh:mm a')}
+                                        Created: {format(new Date(link?.createdAt), 'dd MMM, yyyy hh:mm a')}
                                     </p>
                                     <p className="text-xs text-gray-400">
-                                        Updated: {format(new Date(link.updatedAt).toLocaleString(), 'dd MMM, yyyy hh:mm a')}
+                                        Updated: {format(new Date(link?.updatedAt), 'dd MMM, yyyy hh:mm a')}
                                     </p>
                                 </CardContent>
                             </Card>
