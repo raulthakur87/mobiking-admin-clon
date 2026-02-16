@@ -24,6 +24,15 @@ export default function CouponsTable({
     setSelectedCoupon,
     onUpdate
 }) {
+
+    const STATUS_VARIANTS = {
+        general: 'yellow',           // yellow
+        online: 'green',        // green
+        oneTime: 'blue', // red
+        firstTime: 'purple',      // purple/outline
+        // Hold: 'gray',        // gray or custom secondary
+    }
+
     const [deletingId, setDeletingId] = useState(null);
 
     function formatDateParts(date) {
@@ -63,6 +72,7 @@ export default function CouponsTable({
                             <TableHead className="">Coupon Code</TableHead>
                             <TableHead className="">Max Value (₹)</TableHead>
                             <TableHead className="">Percent (%)</TableHead>
+                            <TableHead className="">Type</TableHead>
                             <TableHead className="">Start Date</TableHead>
                             <TableHead className="">End Date</TableHead>
                             <TableHead className="text-center">Actions</TableHead>
@@ -94,6 +104,27 @@ export default function CouponsTable({
                                 {/* 3. Max Percent % */}
                                 <TableCell className="">
                                     {coupon?.percent}
+                                </TableCell>
+
+                                {/* 3. Type */}
+                                <TableCell className="">
+                                    {
+                                        coupon?.type &&
+                                        <Badge className={`bg-${STATUS_VARIANTS[coupon?.type]}-100 text-black`} >{
+                                            coupon?.type == "online" ? "Prepaid" 
+                                            : coupon?.type == "oneTime" ? "One Time"
+                                            : coupon?.type == "firstTime" ? "First Time"
+                                            : "General"
+                                        }</Badge>
+                                    }
+                                </TableCell>
+
+                                {/* 3. Status */}
+                                <TableCell className="">
+                                    {coupon?.active ?
+                                        <Badge className={'bg-emerald-600 text-white'} >Active</Badge>
+                                        : <Badge variant="destructive">In Active</Badge>
+                                    }
                                 </TableCell>
 
                                 {/* start date */}

@@ -11,13 +11,16 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import LoaderButton from "@/components/custom/LoaderButton"
-import { Form } from "@/components/ui/form"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import FormInputField from "@/components/custom/FormInputField"
 import { useCoupons } from "@/hooks/useCoupons"
 import moment from "moment-timezone";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const formSchema = z.object({
     code: z.string().min(1, "Code is required"),
+    active: z.string().min(1, "Status is required"),
+    type: z.string().min(1, "Type is required"),
     value: z.string().min(1, "Value is required"),
     percent: z.string().min(1, "Percent is required"),
     startDate: z.string().min(1, "Start Date is required"),
@@ -31,6 +34,8 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
         resolver: zodResolver(formSchema),
         defaultValues: {
             code: "",
+            active: "true",
+            type: "general",
             value: "",
             percent: "",
             startDate: "",
@@ -57,6 +62,8 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
         if (selectedCoupon.code) {
             form.reset({
                 code: selectedCoupon.code,
+                active: selectedCoupon.active ? "true" : "false",
+                type: selectedCoupon.type,
                 value: selectedCoupon.value,
                 percent: selectedCoupon.percent,
                 startDate: formatDateTimeLocal(selectedCoupon.startDate),
@@ -73,6 +80,7 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
             console.log("Before", values)
             values = {
                 ...values,
+                active: values?.active == "true" ? true : false,
                 startDate: istToUTC(values?.startDate),
                 endDate: istToUTC(values?.endDate)
             }
@@ -105,6 +113,60 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
                         className="space-y-4 pt-4"
                     >
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {/* TYPE FIELD */}
+                            <FormField
+                                control={form.control}
+                                name="type"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Coupon Type</FormLabel>
+                                        <Select
+                                            onValueChange={field.onChange}
+                                            defaultValue={field.value}
+                                        >
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select coupon type" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                <SelectItem value="general">General</SelectItem>
+                                                <SelectItem value="online">Prepaid</SelectItem>
+                                                <SelectItem value="oneTime">One Time</SelectItem>
+                                                <SelectItem value="firstTime">First Time Users</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Active FIELD */}
+                            <FormField
+                                control={form.control}
+                                name="active"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Status</FormLabel>
+                                        <Select
+                                            onValueChange={field.onChange}
+                                            defaultValue={field.value}
+                                        >
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select Status" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                <SelectItem value="true">Active</SelectItem>
+                                                <SelectItem value="false">In Active</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
                             <FormInputField
                                 control={form.control}
                                 name="code"
