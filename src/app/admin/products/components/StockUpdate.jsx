@@ -40,6 +40,16 @@ const STOCK_TYPE_META = {
     color: "bg-green-100 text-green-700",
     sign: "+",
   },
+  "add-item": {
+    label: "Order Edit: Add Item",
+    color: "bg-pink-100 text-pink-700",
+    sign: "-",
+  },
+  "remove-item": {
+    label: "Order Edit: Remove Item",
+    color: "bg-cyan-100 text-cyan-700",
+    sign: "+",
+  },
   purchase: {
     label: "Purchase",
     color: "bg-red-100 text-red-700",
