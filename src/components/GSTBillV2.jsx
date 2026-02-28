@@ -320,31 +320,32 @@ const GSTBill = ({ data }) => {
 
     const discountRatio = 1;
     let discountItem = null;
-    if (discountApplied && discountApplied > 0) {
-        const discountGstRate = 18;
-        const discountExclusive = discountApplied > 0 ? discountApplied / (1 + discountGstRate / 100) : 0;
-        const discountTaxAmount = discountExclusive * (discountGstRate / 100);
-        discountItem = {
-            name: 'Discount',
-            hsn: '',
-            // quantity: 1,
-            exclusiveRate: discountExclusive,
-            taxableValue: discountExclusive,
-            taxAmount: discountTaxAmount,
-            gstRate: discountGstRate
-        };
-    }
+    // if (discountApplied && discountApplied > 0) {
+        // const discountGstRate = 18;
+        // const discountExclusive = discountApplied > 0 ? discountApplied / (1 + discountGstRate / 100) : 0;
+        // const discountTaxAmount = discountExclusive * (discountGstRate / 100);
+        // discountItem = {
+        //     name: 'Discount',
+        //     hsn: '',
+        //     // quantity: 1,
+        //     exclusiveRate: discountExclusive,
+        //     taxableValue: discountExclusive,
+        //     taxAmount: discountTaxAmount,
+        //     gstRate: discountGstRate
+        // };
+    // }
 
     // Calculate totals
     const totalTaxableValue = allItems.reduce((sum, item) => sum + item.taxableValue, 0);
     const totalTaxAmount = allItems.reduce((sum, item) => sum + item.taxAmount, 0);
 
-    const discountedTaxableValue = totalTaxableValue - (discountItem?.taxableValue || 0);
-    const discountedTaxAmount = totalTaxAmount - (discountItem?.taxAmount || 0);
+    // const discountedTaxableValue = totalTaxableValue - (discountItem?.taxableValue || 0);
+    // const discountedTaxAmount = totalTaxAmount - (discountItem?.taxAmount || 0);
+    
+    const discountedTaxableValue = totalTaxableValue;
+    const discountedTaxAmount = totalTaxAmount;
 
-    // if (discountItem) allItems.push(discountItem);
-
-    const totalAmount = discountedTaxableValue + discountedTaxAmount;
+    const totalAmount = discountedTaxableValue + discountedTaxAmount - discountApplied;
 
     // Apply discount proportionally
     // const discountRatio = discountApplied > 0 ?
@@ -436,7 +437,7 @@ const GSTBill = ({ data }) => {
                     ))}
 
                     {/* Discount row if applicable */}
-                    {discountApplied > 0 && (
+                    {/* {discountApplied > 0 && (
                         <View style={styles.tableRow}>
                             <Text style={{ ...styles.tableCell, width: '6%' }}></Text>
                             <Text style={{ ...styles.tableCell, width: '46%', textAlign: 'left' }}>
@@ -450,7 +451,7 @@ const GSTBill = ({ data }) => {
                                 -{discountItem?.taxableValue?.toFixed(2)}
                             </Text>
                         </View>
-                    )}
+                    )} */}
 
                     {/* TOTAL row */}
                     <View style={{ ...styles.tableRow, borderBottomWidth: 1 }}>
@@ -477,6 +478,10 @@ const GSTBill = ({ data }) => {
                     <View style={styles.summaryRow}>
                         <Text>Tax Amount (+)</Text>
                         <Text>₹ {discountedTaxAmount.toFixed(2)}</Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                        <Text style={{color:"red"}} >Discount (-)</Text>
+                        <Text style={{color:"red"}} >₹ {discountApplied.toFixed(2)}</Text>
                     </View>
                 </View>
 
@@ -533,7 +538,7 @@ const GSTBill = ({ data }) => {
                         )
                     })}
 
-                    {
+                    {/* {
                         discountApplied > 0 && (
                             <View style={styles.taxRow}>
                                 <Text style={{ ...styles.taxCell, width: '25%', color: 'red' }}>{"Discount"}</Text>
@@ -549,7 +554,7 @@ const GSTBill = ({ data }) => {
                                 </Text>
                             </View>
                         )
-                    }
+                    } */}
 
                     {/* Tax totals */}
                     <View style={{ ...styles.taxRow, borderBottomWidth: 0 }}>
