@@ -25,6 +25,7 @@ import StatusUpdate from './StatusUpdate'
 import PaymentUpdateDialog from '@/components/PaymentUpdateDialog'
 import { BsPencil } from 'react-icons/bs'
 import Link from 'next/link'
+import GSTBillDownloadV2 from '@/components/GSTBillV2'
 
 // Map each order status to a Badge variant
 const STATUS_VARIANTS = {
@@ -207,7 +208,8 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                                             </Button>
                                         } */}
                                     {!o.abondonedOrder &&
-                                        <GSTBillDownload billData={o} />
+                                        // <GSTBillDownload billData={o} />
+                                        <GSTBillDownloadV2 billData={o} />
                                     }
 
                                 </TableCell>

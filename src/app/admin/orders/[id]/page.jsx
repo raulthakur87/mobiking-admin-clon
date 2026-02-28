@@ -23,6 +23,7 @@ import UpdateStatus from "./components/UpdateStatus";
 import Link from "next/link";
 import GSTBillDownload from "@/components/GSTBill";
 import ReturnShippingDetails from "./components/ReturnShippingDetails";
+import GSTBillDownloadV2 from "@/components/GSTBillV2";
 
 function page() {
     const params = useParams();
@@ -98,7 +99,7 @@ function page() {
                         Download 
                     </Button> */}
 
-                    <GSTBillDownload billData={order} />
+                    <GSTBillDownloadV2 billData={order} />
 
                     {isNewOrder() && canEdit &&
                         <Button
