@@ -284,6 +284,8 @@ const GSTBill = ({ data }) => {
         const exclusiveRate = item.price / (1 + gstRate / 100);
         const taxableValue = exclusiveRate * item.quantity;
         const taxAmount = taxableValue * (gstRate / 100);
+        const cgstTaxAmount = taxableValue * ((gstRate / 2) / 100);
+        const sgstTaxAmount = taxableValue * ((gstRate / 2) / 100);
 
         return {
             ...item,
@@ -291,6 +293,8 @@ const GSTBill = ({ data }) => {
             exclusiveRate,
             taxableValue,
             taxAmount,
+            cgstTaxAmount,
+            sgstTaxAmount,
             hsn: item.productId?.hsn || '85044030'
         };
     });
@@ -301,6 +305,8 @@ const GSTBill = ({ data }) => {
         const deliveryGstRate = 18;
         const deliveryExclusive = data.deliveryCharge / (1 + deliveryGstRate / 100);
         const deliveryTaxAmount = deliveryExclusive * (deliveryGstRate / 100);
+        const deliveryCgstTaxAmount = deliveryExclusive * ((deliveryGstRate / 2) / 100);
+        const deliverySgstTaxAmount = deliveryExclusive * ((deliveryGstRate / 2) / 100);
         deliveryItem = {
             name: 'Delivery Charges',
             hsn: '9967',
@@ -308,7 +314,9 @@ const GSTBill = ({ data }) => {
             exclusiveRate: deliveryExclusive,
             taxableValue: deliveryExclusive,
             taxAmount: deliveryTaxAmount,
-            gstRate: deliveryGstRate
+            gstRate: deliveryGstRate,
+            cgstTaxAmount: deliveryCgstTaxAmount,
+            sgstTaxAmount: deliverySgstTaxAmount
         };
     }
 
@@ -484,16 +492,17 @@ const GSTBill = ({ data }) => {
 
                 {/* Tax breakdown table */}
                 <View style={styles.taxTable}>
-                    <View style={{ ...styles.taxRow, backgroundColor: '#eee' }}>
+
+                    {/* <View style={{ ...styles.taxRow, backgroundColor: '#eee' }}>
                         <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>HSN/SAC</Text>
                         <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>Taxable Amount</Text>
                         <Text style={{ ...styles.taxCell, width: '15%', fontWeight: 700 }}>Rate</Text>
                         <Text style={{ ...styles.taxCell, width: '15%', fontWeight: 700 }}>Amount</Text>
                         <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>Total Tax Amount</Text>
-                    </View>
+                    </View> */}
 
                     {/* Tax rows */}
-                    {allItems.map((item, i) => {
+                    {/* {allItems.map((item, i) => {
                         const adjustedTaxableValue = item.taxableValue * discountRatio;
                         const adjustedTaxAmount = item.taxAmount * discountRatio;
 
@@ -512,7 +521,7 @@ const GSTBill = ({ data }) => {
                                 </Text>
                             </View>
                         )
-                    })}
+                    })} */}
 
                     {/* {
                         discountApplied > 0 && (
@@ -533,7 +542,7 @@ const GSTBill = ({ data }) => {
                     } */}
 
                     {/* Tax totals */}
-                    <View style={{ ...styles.taxRow, borderBottomWidth: 0 }}>
+                    {/* <View style={{ ...styles.taxRow, borderBottomWidth: 0 }}>
                         <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>Total</Text>
                         <Text style={{ ...styles.taxCell, width: '25%', fontWeight: 700 }}>
                             ₹ {discountedTaxableValue.toFixed(2)}
@@ -545,33 +554,116 @@ const GSTBill = ({ data }) => {
                         <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>
                             ₹ {discountedTaxAmount.toFixed(2)}
                         </Text>
+                    </View> */}
+
+                    {/* TAX HEADER */}
+                    <View style={{ ...styles.taxRow, backgroundColor: '#eee' }}>
+                        <Text style={{ ...styles.taxCell, width: '16%', fontWeight: 700 }}>HSN/SAC</Text>
+                        <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>Taxable Amount</Text>
+
+                        <Text style={{ ...styles.taxCell, width: '10%', fontWeight: 700 }}>CGST %</Text>
+                        <Text style={{ ...styles.taxCell, width: '14%', fontWeight: 700 }}>Amount</Text>
+
+                        <Text style={{ ...styles.taxCell, width: '10%', fontWeight: 700 }}>SGST %</Text>
+                        <Text style={{ ...styles.taxCell, width: '14%', fontWeight: 700 }}>Amount</Text>
+
+                        <Text style={{ ...styles.taxCell, width: '16%', fontWeight: 700 }}>Total Tax Amount</Text>
                     </View>
+
+                    {/* TAX ROWS */}
+                    {allItems.map((item, i) => {
+
+                        const adjustedTaxableValue = item.taxableValue * discountRatio
+
+                        const adjustedCgst = item.cgstTaxAmount * discountRatio
+                        const adjustedSgst = item.sgstTaxAmount * discountRatio
+
+                        return (
+                            <View style={styles.taxRow} key={i}>
+                                <Text style={{ ...styles.taxCell, width: '16%' }}>{item.hsn}</Text>
+
+                                <Text style={{ ...styles.taxCell, width: '20%' }}>
+                                    ₹ {adjustedTaxableValue.toFixed(2)}
+                                </Text>
+
+                                <Text style={{ ...styles.taxCell, width: '10%' }}>
+                                    {(item.gstRate / 2)}%
+                                </Text>
+
+                                <Text style={{ ...styles.taxCell, width: '14%' }}>
+                                    ₹ {adjustedCgst.toFixed(2)}
+                                </Text>
+
+                                <Text style={{ ...styles.taxCell, width: '10%' }}>
+                                    {(item.gstRate / 2)}%
+                                </Text>
+
+                                <Text style={{ ...styles.taxCell, width: '14%' }}>
+                                    ₹ {adjustedSgst.toFixed(2)}
+                                </Text>
+
+                                <Text style={{ ...styles.taxCell, width: '16%' }}>
+                                    ₹ {(adjustedCgst + adjustedSgst).toFixed(2)}
+                                </Text>
+                            </View>
+                        )
+                    })}
+
+                    {/* TAX TOTALS */}
+                    <View style={{ ...styles.taxRow, borderBottomWidth: 0 }}>
+                        <Text style={{ ...styles.taxCell, width: '16%', fontWeight: 700 }}>Total</Text>
+
+                        <Text style={{ ...styles.taxCell, width: '20%', fontWeight: 700 }}>
+                            ₹ {discountedTaxableValue.toFixed(2)}
+                        </Text>
+
+                        <Text style={{ ...styles.taxCell, width: '10%' }}>-</Text>
+
+                        <Text style={{ ...styles.taxCell, width: '14%' }}>
+                            ₹ {(discountedTaxAmount / 2).toFixed(2)}
+                        </Text>
+
+                        <Text style={{ ...styles.taxCell, width: '10%' }}>-</Text>
+
+                        <Text style={{ ...styles.taxCell, width: '14%' }}>
+                            ₹ {(discountedTaxAmount / 2).toFixed(2)}
+                        </Text>
+
+                        <Text style={{ ...styles.taxCell, width: '16%', fontWeight: 700 }}>
+                            ₹ {discountedTaxAmount.toFixed(2)}
+                        </Text>
+                    </View>
+
                 </View>
 
                 {/* Lower split */}
                 <View style={styles.lowerSplit}>
                     <View style={styles.lowerLeft}>
-                        <Text style={{ fontWeight: 700, marginBottom: 4 }}>Amount in Words :</Text>
+                        <Text style={{ fontWeight: 700, marginBottom: 4 }}>Amount in Words (To be Paid) :</Text>
                         <Text style={styles.smallText}>{amountInWords}</Text>
                     </View>
 
                     <View style={styles.lowerRight}>
-                        <Text style={{ fontWeight: 700 }}>TOTAL AMOUNT</Text>
-                        <Text style={{ fontWeight: 700, fontSize: 10, marginTop: 4 }}>
-                            ₹ {discountExcludedTotal.toFixed(2)}
-                        </Text>
-                        <Text style={{ color: "red", fontSize: 9, marginTop: 6 }} >Discount (-)</Text>
-                        <Text style={{ color: "red", fontSize: 9, }} >₹ {discountApplied.toFixed(2)}</Text>
-                        <Text style={{ fontWeight: 700, marginTop: 8 }}>AMOUNT (TO BE PAID)</Text>
-                        <Text style={{ fontWeight: 700, fontSize: 12, marginTop: 6 }}>
-                            ₹ {totalAmount.toFixed(2)}
-                        </Text>
-                        <Text style={{ fontSize: 9, marginTop: 8 }}>Amount Paid</Text>
-                        <Text style={{ fontSize: 9 }}>₹ {data.paidAmount ? Number(data.paidAmount).toFixed(2) : '0.00'}</Text>
-                        <Text style={{ fontSize: 9, marginTop: 6 }}>Balance</Text>
-                        <Text style={{ fontSize: 9 }}>
-                            ₹ {(totalAmount - (data.paidAmount || 0)).toFixed(2)}
-                        </Text>
+                        <View style={{ ...styles.summaryRow, fontWeight: 700 }}>
+                            <Text>TOTAL AMOUNT</Text>
+                            <Text>₹ {discountExcludedTotal.toFixed(2)}</Text>
+                        </View>
+                        <View style={{ ...styles.summaryRow, color: "red" }}>
+                            <Text>Discount (-)</Text>
+                            <Text>₹ {discountApplied.toFixed(2)}</Text>
+                        </View>
+                        <View style={{ ...styles.summaryRow, fontWeight: 700 }}>
+                            <Text>AMOUNT (TO BE PAID)</Text>
+                            <Text>₹ {totalAmount.toFixed(2)}</Text>
+                        </View>
+                        <View style={{ ...styles.summaryRow }}>
+                            <Text>Amount Paid</Text>
+                            <Text>₹ {data.paidAmount ? Number(data.paidAmount).toFixed(2) : '0.00'}</Text>
+                        </View>
+                        <View style={{ ...styles.summaryRow }}>
+                            <Text>Balance</Text>
+                            <Text>₹ {(totalAmount - (data.paidAmount || 0)).toFixed(2)}</Text>
+                        </View>
                     </View>
                 </View>
 
@@ -581,8 +673,11 @@ const GSTBill = ({ data }) => {
                         <Text style={{ fontWeight: 700, marginBottom: 6 }}>Terms / Declaration</Text>
                         <Text style={styles.smallNote}>1. Goods once sold will not be taken back or exchange</Text>
                         <Text style={styles.smallNote}>2. Mobiking will not be responsible for any warranty</Text>
-                        <Text style={styles.smallNote}>3. All the disputes are subject to delhi jurisdiction only</Text>
-                        <Text style={styles.smallNote}>4. The customer must check the product condition at the time of delivery; Mobiking will not be responsible for any damage reported later</Text>
+                        <Text style={styles.smallNote}>3. All products are checked before dispatch; any physical damage or missing item must be reported at the time of delivery.</Text>
+                        <Text style={styles.smallNote}>4. The buyer is responsible for verifying the product quantity, and condition before accepting the goods.</Text>
+                        <Text style={styles.smallNote}>5. Mobiking will not be liable for any loss, damage, or delay caused during transportation by third-party courier or logistics providers.</Text>
+                        <Text style={styles.smallNote}>6. Payment must be made as per agreed terms; any delay in payment may attract additional charges or cancellation of future orders.</Text>
+                        <Text style={styles.smallNote}>7. All the disputes are subject to delhi jurisdiction only</Text>
 
                         {/* <Text style={{ marginTop: 8, fontWeight: 700 }}>Bank Details -</Text>
                         <Text style={styles.smallNote}>Bank Name : MOBIKING</Text>
