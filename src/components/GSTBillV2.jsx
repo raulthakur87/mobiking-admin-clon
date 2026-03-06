@@ -321,18 +321,18 @@ const GSTBill = ({ data }) => {
     const discountRatio = 1;
     let discountItem = null;
     // if (discountApplied && discountApplied > 0) {
-        // const discountGstRate = 18;
-        // const discountExclusive = discountApplied > 0 ? discountApplied / (1 + discountGstRate / 100) : 0;
-        // const discountTaxAmount = discountExclusive * (discountGstRate / 100);
-        // discountItem = {
-        //     name: 'Discount',
-        //     hsn: '',
-        //     // quantity: 1,
-        //     exclusiveRate: discountExclusive,
-        //     taxableValue: discountExclusive,
-        //     taxAmount: discountTaxAmount,
-        //     gstRate: discountGstRate
-        // };
+    // const discountGstRate = 18;
+    // const discountExclusive = discountApplied > 0 ? discountApplied / (1 + discountGstRate / 100) : 0;
+    // const discountTaxAmount = discountExclusive * (discountGstRate / 100);
+    // discountItem = {
+    //     name: 'Discount',
+    //     hsn: '',
+    //     // quantity: 1,
+    //     exclusiveRate: discountExclusive,
+    //     taxableValue: discountExclusive,
+    //     taxAmount: discountTaxAmount,
+    //     gstRate: discountGstRate
+    // };
     // }
 
     // Calculate totals
@@ -341,10 +341,11 @@ const GSTBill = ({ data }) => {
 
     // const discountedTaxableValue = totalTaxableValue - (discountItem?.taxableValue || 0);
     // const discountedTaxAmount = totalTaxAmount - (discountItem?.taxAmount || 0);
-    
+
     const discountedTaxableValue = totalTaxableValue;
     const discountedTaxAmount = totalTaxAmount;
 
+    const discountExcludedTotal = discountedTaxableValue + discountedTaxAmount;
     const totalAmount = discountedTaxableValue + discountedTaxAmount - discountApplied;
 
     // Apply discount proportionally
@@ -479,31 +480,6 @@ const GSTBill = ({ data }) => {
                         <Text>Tax Amount (+)</Text>
                         <Text>₹ {discountedTaxAmount.toFixed(2)}</Text>
                     </View>
-                    <View style={styles.summaryRow}>
-                        <Text style={{color:"red"}} >Discount (-)</Text>
-                        <Text style={{color:"red"}} >₹ {discountApplied.toFixed(2)}</Text>
-                    </View>
-                </View>
-
-                {/* Lower split */}
-                <View style={styles.lowerSplit}>
-                    <View style={styles.lowerLeft}>
-                        <Text style={{ fontWeight: 700, marginBottom: 4 }}>Amount in Words :</Text>
-                        <Text style={styles.smallText}>{amountInWords}</Text>
-                    </View>
-
-                    <View style={styles.lowerRight}>
-                        <Text style={{ fontWeight: 700 }}>TOTAL AMOUNT</Text>
-                        <Text style={{ fontWeight: 700, fontSize: 12, marginTop: 8 }}>
-                            ₹ {totalAmount.toFixed(2)}
-                        </Text>
-                        <Text style={{ fontSize: 9, marginTop: 8 }}>Amount Paid</Text>
-                        <Text style={{ fontSize: 9 }}>₹ {data.paidAmount ? Number(data.paidAmount).toFixed(2) : '0.00'}</Text>
-                        <Text style={{ fontSize: 9, marginTop: 6 }}>Balance</Text>
-                        <Text style={{ fontSize: 9 }}>
-                            ₹ {(totalAmount - (data.paidAmount || 0)).toFixed(2)}
-                        </Text>
-                    </View>
                 </View>
 
                 {/* Tax breakdown table */}
@@ -572,6 +548,33 @@ const GSTBill = ({ data }) => {
                     </View>
                 </View>
 
+                {/* Lower split */}
+                <View style={styles.lowerSplit}>
+                    <View style={styles.lowerLeft}>
+                        <Text style={{ fontWeight: 700, marginBottom: 4 }}>Amount in Words :</Text>
+                        <Text style={styles.smallText}>{amountInWords}</Text>
+                    </View>
+
+                    <View style={styles.lowerRight}>
+                        <Text style={{ fontWeight: 700 }}>TOTAL AMOUNT</Text>
+                        <Text style={{ fontWeight: 700, fontSize: 10, marginTop: 4 }}>
+                            ₹ {discountExcludedTotal.toFixed(2)}
+                        </Text>
+                        <Text style={{ color: "red", fontSize: 9, marginTop: 6 }} >Discount (-)</Text>
+                        <Text style={{ color: "red", fontSize: 9, }} >₹ {discountApplied.toFixed(2)}</Text>
+                        <Text style={{ fontWeight: 700, marginTop: 8 }}>AMOUNT (TO BE PAID)</Text>
+                        <Text style={{ fontWeight: 700, fontSize: 12, marginTop: 6 }}>
+                            ₹ {totalAmount.toFixed(2)}
+                        </Text>
+                        <Text style={{ fontSize: 9, marginTop: 8 }}>Amount Paid</Text>
+                        <Text style={{ fontSize: 9 }}>₹ {data.paidAmount ? Number(data.paidAmount).toFixed(2) : '0.00'}</Text>
+                        <Text style={{ fontSize: 9, marginTop: 6 }}>Balance</Text>
+                        <Text style={{ fontSize: 9 }}>
+                            ₹ {(totalAmount - (data.paidAmount || 0)).toFixed(2)}
+                        </Text>
+                    </View>
+                </View>
+
                 {/* Bottom section */}
                 <View style={styles.bottomSection}>
                     <View style={styles.bottomLeft}>
@@ -579,11 +582,12 @@ const GSTBill = ({ data }) => {
                         <Text style={styles.smallNote}>1. Goods once sold will not be taken back or exchange</Text>
                         <Text style={styles.smallNote}>2. Mobiking will not be responsible for any warranty</Text>
                         <Text style={styles.smallNote}>3. All the disputes are subject to delhi jurisdiction only</Text>
+                        <Text style={styles.smallNote}>4. The customer must check the product condition at the time of delivery; Mobiking will not be responsible for any damage reported later</Text>
 
-                        <Text style={{ marginTop: 8, fontWeight: 700 }}>Bank Details -</Text>
+                        {/* <Text style={{ marginTop: 8, fontWeight: 700 }}>Bank Details -</Text>
                         <Text style={styles.smallNote}>Bank Name : MOBIKING</Text>
                         <Text style={styles.smallNote}>Account No. : 50200048030390</Text>
-                        <Text style={styles.smallNote}>Branch & IFSC : HDFC0000480</Text>
+                        <Text style={styles.smallNote}>Branch & IFSC : HDFC0000480</Text> */}
                     </View>
 
                     <View style={styles.bottomRight}>
