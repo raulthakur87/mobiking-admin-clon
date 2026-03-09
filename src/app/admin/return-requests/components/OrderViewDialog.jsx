@@ -188,7 +188,7 @@ export function OrderViewDialog({ order, children, canEditReturn }) {
                         {/* Return order */}
                         {
                             canEditReturn &&
-                            order?.requests && order?.requests?.length > 0
+                            order?.requests && order?.requests?.length > 0 && order?.status != "Returned"
                             && lastRequestOf(order).type === 'Return' && lastRequestOf(order).isRaised && lastRequestOf(order).status !== 'Rejected'
                             && !(order?.returnData?.pickupScheduled || order?.returnData?.pickup_generated) &&
                             <div className=" flex flex-col gap-1">
