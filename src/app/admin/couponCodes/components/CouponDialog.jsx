@@ -77,14 +77,15 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
 
     const onSubmit = async (values) => {
         try {
-            console.log("Before", values)
+            // console.log("Before", values)
+            // return;
             values = {
                 ...values,
                 active: values?.active == "true" ? true : false,
                 startDate: istToUTC(values?.startDate),
                 endDate: istToUTC(values?.endDate)
             }
-            console.log("After", values)
+            // console.log("After", values)
             if (selectedCoupon.code) {
                 // editing
                 await updateCoupon.mutateAsync({ id: selectedCoupon._id, ...values })
@@ -167,12 +168,32 @@ export default function CouponDialog({ open, onOpenChange, selectedCoupon = {} }
                                 )}
                             />
 
-                            <FormInputField
+                            {/* <FormInputField
                                 control={form.control}
                                 name="code"
                                 disabled={selectedCoupon._id}
+                                
                                 label="Coupon Code"
                                 placeholder="Enter coupon code"
+                            /> */}
+                            <FormField
+                                control={form.control}
+                                name="code"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Coupon Code</FormLabel>
+                                        <FormControl>
+                                            <input
+                                                {...field}
+                                                disabled={selectedCoupon._id}
+                                                placeholder="coupon code"
+                                                className="w-full border border-gray-500 rounded px-3 py-1 uppercase"
+                                                onChange={(e) => field.onChange(e.target.value.toUpperCase())}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
                             />
                             <FormInputField
                                 control={form.control}

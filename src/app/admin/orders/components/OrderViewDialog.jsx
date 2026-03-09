@@ -40,6 +40,13 @@ const STATUS_VARIANTS = {
     Hold: 'secondary',
 }
 
+const COUPON_TYPE = {
+   online : "Prepaid", 
+    oneTime: "One Time",
+    firstTime: "First Time",
+    general: "General"
+}
+
 export function OrderViewDialog({ order, children }) {
     const safe = (value) => (value !== null && value !== undefined && value !== '' ? value : '-')
     const [acceptDialog, setAcceptDialog] = useState(false)
@@ -149,13 +156,10 @@ export function OrderViewDialog({ order, children }) {
                     </Table>
 
                     {/* Pricing Summary */}
-                    <section className="mt-4 space-y-1 text-sm">
+                    {/* <section className="mt-4 space-y-1 text-sm">
                         <div className="flex justify-between">
                             <span>Subtotal</span><span>₹{order?.subtotal != null ? order?.subtotal?.toFixed(2) : '-'}</span>
                         </div>
-                        {/* <div className="flex justify-between">
-                            <span>GST</span><span>₹{order.gst ? parseFloat(order.gst).toFixed(2) : '-'}</span>
-                        </div> */}
                         <div className="flex justify-between">
                             <span>Delivery Charge</span><span>₹{order?.deliveryCharge != null ? order?.deliveryCharge?.toFixed(2) : '-'}</span>
                         </div>
@@ -165,6 +169,46 @@ export function OrderViewDialog({ order, children }) {
                         <div className="flex justify-between font-bold border-t pt-1">
                             <span>Total</span><span>₹{order?.orderAmount != null ? order?.orderAmount?.toFixed(2) : '-'}</span>
                         </div>
+                    </section> */}
+                    {/* Pricing Summary */}
+                    <section className="mt-4 space-y-1 text-sm">
+
+                        <div className="flex justify-between">
+                            <span>Subtotal</span>
+                            <span>₹{order?.subtotal != null ? order?.subtotal?.toFixed(2) : '-'}</span>
+                        </div>
+
+                        <div className="flex justify-between">
+                            <span>Delivery Charge</span>
+                            <span>₹{order?.deliveryCharge != null ? order?.deliveryCharge?.toFixed(2) : '-'}</span>
+                        </div>
+
+                        <div className="flex justify-between">
+                            <span>Discount</span>
+                            <span>₹{order?.discount != null ? order?.discount?.toFixed(2) : '-'}</span>
+                        </div>
+
+                        {
+                        (order?.coupon?.code || order?.couponCode) && (
+                            <div className="flex justify-between text-green-600">
+                                <span>
+                                    Coupon Applied (
+                                    {order?.coupon?.code || order?.couponCode}
+                                    {order?.coupon?.type || order?.couponType
+                                        ? ` - ${COUPON_TYPE[order?.coupon?.type] || COUPON_TYPE[order?.couponType]}`
+                                        : ""}
+                                    )
+                                </span>
+                                <span>-₹{order?.discount != null ? order?.discount?.toFixed(2) : '-'}</span>
+                            </div>
+                        )
+                        }
+
+                        <div className="flex justify-between font-bold border-t pt-1">
+                            <span>Total</span>
+                            <span>₹{order?.orderAmount != null ? order?.orderAmount?.toFixed(2) : '-'}</span>
+                        </div>
+
                     </section>
 
                     {/* Hold Order Display Reason */}
