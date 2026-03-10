@@ -55,6 +55,11 @@ const STOCK_TYPE_META = {
     color: "bg-red-100 text-red-700",
     sign: "-",
   },
+  "purchase-restore": {
+    label: "Purchase Restore",
+    color: "bg-lime-100 text-lime-700",
+    sign: "+",
+  },
   cancel: {
     label: "Order Cancel",
     color: "bg-blue-100 text-blue-700",
