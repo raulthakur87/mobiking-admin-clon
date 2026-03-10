@@ -15,6 +15,8 @@ function PaymentDetails({ order }) {
         { label: 'Payment Method', value: order.method },
         { label: 'Razorpay Order ID', value: order.razorpayOrderId },
         { label: 'Razorpay Payment ID', value: order.razorpayPaymentId },
+        { label: 'Coupon Code', value: order.couponCode },
+        { label: 'Coupon Type', value: order.couponType },
         {
             label: 'Placed On',
             value: order.createdAt
@@ -29,34 +31,49 @@ function PaymentDetails({ order }) {
         },
     ]
 
-    // console.log(details)
-
     return (
         <PCard className={''}>
             <h2 className="mb-4 text-lg font-semibold text-gray-700">Order Details</h2>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {details.map(({ label, value }) => (
-                    <div key={label}>
-                        <span className="block text-xs font-medium uppercase text-gray-400">
-                            {label}
-                        </span>
-                        <span className="mt-1 block text-base font-semibold text-gray-900">
-                            {value ?? "—"}
-                        </span>
-                    </div>
-                ))}
+                {details.map(({ label, value }) => {
+
+                    const isCoupon =
+                        (label === 'Coupon Code' || label === 'Coupon Type') && order?.couponCode
+
+                    return (
+                        <div
+                            key={label}
+                            className={`${isCoupon ? 'bg-green-50 rounded-lg p-3' : ''}`}
+                        >
+                            <span
+                                className={`block text-xs font-medium uppercase ${isCoupon ? 'text-green-700' : 'text-gray-400'
+                                    }`}
+                            >
+                                {label}
+                            </span>
+
+                            <span
+                                className={`mt-1 block text-base font-semibold ${isCoupon ? 'text-green-700' : 'text-gray-900'
+                                    }`}
+                            >
+                                {value ?? "-"}
+                            </span>
+                        </div>
+                    )
+                })}
             </div>
-            {
-                order?.comments &&
+
+            {order?.comments && (
                 <div>
                     <span className="block text-xs font-medium uppercase text-gray-400">
                         Comments
                     </span>
                     <span className="mt-1 block text-base font-semibold text-yellow-600">
-                        {order?.comments ?? "—"}
+                        {order?.comments ?? "-"}
                     </span>
                 </div>
-            }
+            )}
         </PCard>
     )
 }

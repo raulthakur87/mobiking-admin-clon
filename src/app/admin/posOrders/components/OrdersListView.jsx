@@ -23,6 +23,7 @@ import StatusUpdate from './StatusUpdate'
 import Link from 'next/link'
 import PaymentUpdateDialog from '@/components/PaymentUpdateDialog'
 import { BsPencil } from 'react-icons/bs'
+import GSTBillDownloadV2 from '@/components/GSTBillV2'
 
 export default function OrdersListView({ error, orders = [], canEditPos }) {
     const [updatePayment, setUpdatePayment] = useState(false)
@@ -181,7 +182,7 @@ export default function OrdersListView({ error, orders = [], canEditPos }) {
                                             </Button>
                                         } */}
                                     {!o.abondonedOrder &&
-                                        <GSTBillDownload billData={o} />
+                                        <GSTBillDownloadV2 billData={o} />
                                     }
 
                                 </TableCell>
