@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MoreHorizontal, Eye, Pencil, Trash, ThumbsUp, TrendingUp, Star } from 'lucide-react';
+import { MoreHorizontal, Eye, Pencil, Trash, ThumbsUp, TrendingUp, Star, Check } from 'lucide-react';
 import {
     Table,
     TableHeader,
@@ -86,10 +86,9 @@ export default function ProductsListView({
                         {products?.map((product, index) => (
                             <TableRow
                                 key={product?._id || index}
-                                className={`${
-                                    product?.stockCorrected2 ? "bg-green-200 hover:bg-green-200" :
-                                    product?.stockCorrected ? "bg-yellow-200 hover:bg-yellow-200": 
-                                     "even:bg-gray-50 hover:bg-gray-100"} transition`}
+                                className={`${product?.stockCorrected2 ? "bg-green-200 hover:bg-green-200" :
+                                    product?.stockCorrected ? "bg-yellow-200 hover:bg-yellow-200" :
+                                        "even:bg-gray-50 hover:bg-gray-100"} transition`}
                             >
                                 {/* 1. Index */}
                                 <TableCell className=" text-sm">
@@ -174,7 +173,7 @@ export default function ProductsListView({
                                 </TableCell>
 
                                 {/* 3. Name */}
-{/*                                 <TableCell className=" text-sm">
+                                {/*                                 <TableCell className=" text-sm">
                                     <div className='max-w-32 text-wrap text-xs'>
                                         {product?.name}
                                     </div>
@@ -195,7 +194,7 @@ export default function ProductsListView({
                                         {product?.category?.name}
                                     </div>
                                 </TableCell>
-                            
+
                                 {/* price */}
                                 <TableCell className="">
                                     <div className=' text-xs'>
@@ -213,10 +212,20 @@ export default function ProductsListView({
                                 {/* 4. stock */}
                                 <TableCell className="align-middle">
                                     <div className='flex flex-col gap-2 items-center text-xs'>
-                                        {product.totalStock > 0 ?
-                                            <Badge className={'bg-emerald-600 text-white'} >Yes</Badge>
-                                            : <Badge variant="destructive">No</Badge>
-                                        }
+                                        <div className='flex gap-2 items-center'>
+                                            {product.totalStock > 0 ?
+                                                <Badge className={'bg-emerald-600 text-white'} >Yes</Badge>
+                                                : <Badge variant="destructive">No</Badge>
+                                            }
+                                            {
+                                                product?.isChecked &&
+                                                <span
+                                                    className={`cursor-text se text-xs flex justify-center items-center p-1 rounded-full ${product?.isChecked ? "cursor-not-allowed bg-green-100 text-green-500" : "bg-gray-100 text-gray-500"}`}
+                                                >
+                                                    <Check size={12} />
+                                                </span>
+                                            }
+                                        </div>
                                         <div
                                             className='text-xs'
                                             onClick={() => {

@@ -137,13 +137,24 @@ export const useProducts = () => {
         mutationFn: (data) => api.post('/products/addProductStock', data),
         enabled: canAdd,
         onSuccess: () => {
-            queryClient.invalidateQueries(['products']);
+            queryClient.invalidateQueries(['products','stock']);
             toast.success('Stock Added successfully');
         },
         onError: (err) => {
             toast.error(err?.response?.data?.message || 'Failed to add stock.');
         }
     });
+
+    const markProductChecked = useMutation({
+        mutationFn: ({ id }) => api.put(`/products/check/${id}`),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['productsPagination','stock']);
+            toast.success('Product checked successfully');
+        },
+        onError: (err) => {
+            toast.error(err?.response?.data?.message || 'Failed to check product.');
+        }
+    })
 
     const updateProductStatus = useMutation({
         mutationFn: ({ data, id }) => api.put(`/products/status/${id}`, data),
@@ -171,7 +182,7 @@ export const useProducts = () => {
 
     return {
         productsQuery, createProduct, getProductQuery, 
-        updateProduct, addProductStock, getStockHistoryByProductQuery,
+        updateProduct, markProductChecked, addProductStock, getStockHistoryByProductQuery,
         // deleteProduct,
         productsPaginationQuery, updateProductStatus, availableProductsQuery, getProductByIdQuery,
         permissions: {

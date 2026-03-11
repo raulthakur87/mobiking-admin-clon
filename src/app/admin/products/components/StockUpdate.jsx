@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/table";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useProducts } from "@/hooks/useProducts";
 
 /* ------------------ META CONFIG ------------------ */
@@ -88,7 +88,7 @@ const formSchema = z.object({
 });
 
 function StockUpdate({ open, onOpenChange, product }) {
-  const { addProductStock, getStockHistoryByProductQuery } = useProducts({
+  const { addProductStock, markProductChecked, getStockHistoryByProductQuery } = useProducts({
     page: 1,
     limit: 50,
   });
@@ -126,6 +126,14 @@ function StockUpdate({ open, onOpenChange, product }) {
     return true;
   });
 
+  async function checkProduct() {
+    await markProductChecked.mutateAsync({
+      id: product._id,
+    });
+    form.reset();
+    onOpenChange(false);
+  }
+
   async function onSubmit(values) {
     await addProductStock.mutateAsync({
       ...values,
@@ -140,7 +148,19 @@ function StockUpdate({ open, onOpenChange, product }) {
       <SheetContent className="w-full md:min-w-3xl overflow-y-auto pb-6">
         <SheetHeader>
           <SheetTitle>Add Stock</SheetTitle>
-          <SheetDescription>{product?.fullName}</SheetDescription>
+          <SheetDescription>
+            <div className="flex justify-center items-center">
+              {product?.fullName}
+              <button
+                onClick={checkProduct}
+                className={`cursor-text se text-xs flex justify-center items-center p-1 rounded-full ${
+                  product?.isChecked ? "cursor-not-allowed bg-green-100 text-green-500" : "bg-gray-100 text-gray-500"}`}
+                disabled={markProductChecked.isLoading || product?.isChecked}
+                >
+                  <Check size={14} />
+                </button>
+            </div>
+          </SheetDescription>
         </SheetHeader>
 
         {/* ------------------ ADD STOCK FORM ------------------ */}
