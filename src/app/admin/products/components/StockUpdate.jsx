@@ -147,19 +147,31 @@ function StockUpdate({ open, onOpenChange, product }) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full md:min-w-3xl overflow-y-auto pb-6">
         <SheetHeader>
-          <SheetTitle>Add Stock</SheetTitle>
-          <SheetDescription>
-            <div className="flex justify-center items-center">
-              {product?.fullName}
+          <SheetTitle>
+            <div className="flex items-center">
               <button
                 onClick={checkProduct}
-                className={`cursor-text se text-xs flex justify-center items-center p-1 rounded-full ${
-                  product?.isChecked ? "cursor-not-allowed bg-green-100 text-green-500" : "bg-gray-100 text-gray-500"}`}
-                disabled={markProductChecked.isLoading || product?.isChecked}
-                >
-                  <Check size={14} />
-                </button>
+                className={`
+                  cursor-text se text-xs flex justify-center items-center p-1 rounded-full 
+                  ${product?.isChecked ? "cursor-not-allowed bggreen-100 text-green-500" : "bggray-100 text-gray-500"}`}
+                  disabled={markProductChecked.isLoading || product?.isChecked}
+                  >
+                <Check size={14} />
+              </button>
+                Add Stock
             </div>
+          </SheetTitle>
+          <SheetDescription>
+            {/* <div className="flex justify-center items-center"> */}
+              {product?.fullName}
+              {/* <button
+                onClick={checkProduct}
+                className={`cursor-text se text-xs flex justify-center items-center p-1 rounded-full ${product?.isChecked ? "cursor-not-allowed bg-green-100 text-green-500" : "bg-gray-100 text-gray-500"}`}
+                disabled={markProductChecked.isLoading || product?.isChecked}
+              >
+                <Check size={14} />
+              </button>
+            </div> */}
           </SheetDescription>
         </SheetHeader>
 
@@ -241,16 +253,16 @@ function StockUpdate({ open, onOpenChange, product }) {
           </Form>
         </div>
 
-<div className="flex flex-wrap gap-2 px-4">
-                     {SProduct?.variants && Object.entries(SProduct.variants).length > 0 &&
-                        Object.entries(SProduct.variants).map(([key, value], idx) => (
-                            <div key={idx} className="bg-gray-100 rounded p-3 text-sm flex gap-1">
-                                <strong>{key}:</strong>
-                                <p>{value}</p>
-                            </div>
-                        ))
-                    }
-                </div>
+        <div className="flex flex-wrap gap-2 px-4">
+          {SProduct?.variants && Object.entries(SProduct.variants).length > 0 &&
+            Object.entries(SProduct.variants).map(([key, value], idx) => (
+              <div key={idx} className="bg-gray-100 rounded p-3 text-sm flex gap-1">
+                <strong>{key}:</strong>
+                <p>{value}</p>
+              </div>
+            ))
+          }
+        </div>
         {/* ------------------ FILTERS ------------------ */}
         <div className="px-4 mt-4 flex gap-3 flex-wrap">
           <select
@@ -320,11 +332,10 @@ function StockUpdate({ open, onOpenChange, product }) {
                         </TableCell>
 
                         <TableCell
-                          className={`font-semibold ${
-                            meta.sign === "-"
+                          className={`font-semibold ${meta.sign === "-"
                               ? "text-red-600"
                               : "text-green-600"
-                          }`}
+                            }`}
                         >
                           {meta.sign}
                           {s.quantity}
