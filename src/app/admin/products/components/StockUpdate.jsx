@@ -152,7 +152,7 @@ function StockUpdate({ open, onOpenChange, product }) {
               <button
                 onClick={checkProduct}
                 className={`
-                  cursor-text se text-xs flex justify-center items-center p-1 rounded-full 
+                  outline-none se text-xs flex justify-center items-center p-1 rounded-full 
                   ${product?.isChecked ? "cursor-not-allowed bggreen-100 text-green-500" : "bggray-100 text-gray-500"}`}
                   disabled={markProductChecked.isLoading || product?.isChecked}
                   >
