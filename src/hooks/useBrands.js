@@ -30,7 +30,7 @@ export const useBrands = () => {
     const createBrand = useMutation({
         mutationFn: ({ data }) => api.post('/brands/add', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['brands']);
+            queryClient.invalidateQueries({ queryKey: ['brands'] });
             toast.success('Brand created successfully');
         },
         onError: (err) => {
@@ -42,7 +42,7 @@ export const useBrands = () => {
     const updateBrand = useMutation({
         mutationFn: ({ data }) => api.put(`/brands/update`, data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['brands']);
+            queryClient.invalidateQueries({ queryKey: ['brands'] });
             toast.success('Brand updated successfully');
         },
         onError: (err) => {

@@ -73,9 +73,9 @@ const columnOptions = {
         "isSpecial", "products", "createdAt", "updatedAt",
     ],
     Product: [
-        "fullName", "slug", "description", "active","brand",
+        "fullName", "slug", "description", "active", "brand",
         // "newArrival", "liked", "bestSeller", "recommended",
-        "regularPrice","basePrice","sellingPrice", "gst", "category", "variants", "images",
+        "regularPrice", "basePrice", "sellingPrice", "gst", "category", "variants", "images",
         "totalStock", "orders", "groups",
         "createdAt", "updatedAt",
     ],
@@ -122,8 +122,19 @@ const type = ['regular', 'app&pos', 'web&pos', 'app', 'web', 'pos', 'abandoned']
 const status = ["New", "Accepted", "Rejected", "Shipped", "Delivered", "Cancelled", "Returned", "Replaced", "Hold"]
 
 const userTypeOptions = ["frequent", "oneOrder", "noOrder"]
-const formatDate = (date) =>
-    date ? date.toISOString().split("T")[0] : undefined
+const formatDate = (date) => {
+    if (!date) return undefined;
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+const parseDateString = (dateStr) => {
+    if (!dateStr) return undefined;
+    const [year, month, day] = dateStr.split('-');
+    return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+}
 
 // ================= COMPONENT =================
 export default function Page() {
@@ -218,8 +229,8 @@ export default function Page() {
                     order.state?.toLowerCase() === "delhi"
 
                 // if (isIntraState) {
-                    cgst = +(gstAmount / 2).toFixed(2)
-                    sgst = +(gstAmount / 2).toFixed(2)
+                cgst = +(gstAmount / 2).toFixed(2)
+                sgst = +(gstAmount / 2).toFixed(2)
                 // } else {
                 //     igst = gstAmount
                 // }
@@ -317,7 +328,7 @@ export default function Page() {
             if (order.items && order.items.length > 0) {
                 order.items.forEach((item, index) => {
                     const row = { ...order }
-                    
+
                     if (index > 0) {
                         // Clear order-level columns for subsequent items to avoid repetition
                         orderColumns.forEach(col => {
@@ -387,7 +398,7 @@ export default function Page() {
             setIsGSTMode(false)
             return
         }
-        
+
         if (values.model == "Product") {
             data = transformProduct(data);
 
@@ -521,7 +532,7 @@ export default function Page() {
                                                 <PopoverContent className="p-0" align="start">
                                                     <Calendar
                                                         mode="single"
-                                                        selected={salesDate.from ? new Date(salesDate.from) : undefined}
+                                                        selected={parseDateString(salesDate.from)}
                                                         onSelect={(date) => setSalesDate(prev => ({ ...prev, from: formatDate(date) }))}
                                                     />
                                                 </PopoverContent>
@@ -538,7 +549,7 @@ export default function Page() {
                                                 <PopoverContent className="p-0" align="start">
                                                     <Calendar
                                                         mode="single"
-                                                        selected={salesDate.to ? new Date(salesDate.to) : undefined}
+                                                        selected={parseDateString(salesDate.to)}
                                                         onSelect={(date) => setSalesDate(prev => ({ ...prev, to: formatDate(date) }))}
                                                     />
                                                 </PopoverContent>
@@ -689,7 +700,7 @@ export default function Page() {
                                                             <PopoverContent align="start" className="p-0">
                                                                 <Calendar
                                                                     mode="single"
-                                                                    selected={field.value ? new Date(field.value) : undefined}
+                                                                    selected={parseDateString(field.value)}
                                                                     onSelect={(date) => field.onChange(formatDate(date))}
                                                                     initialFocus
                                                                 />
@@ -722,7 +733,7 @@ export default function Page() {
                                                             <PopoverContent align="start" className="p-0">
                                                                 <Calendar
                                                                     mode="single"
-                                                                    selected={field.value ? new Date(field.value) : undefined}
+                                                                    selected={parseDateString(field.value)}
                                                                     onSelect={(date) => field.onChange(formatDate(date))}
                                                                     initialFocus
                                                                 />

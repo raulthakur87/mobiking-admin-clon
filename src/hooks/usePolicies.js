@@ -26,7 +26,7 @@ export const usePolicies = () => {
     const createPolicy = useMutation({
         mutationFn: (data) => api.post('/policy', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['policies']);
+            queryClient.invalidateQueries({ queryKey: ['policies'] });
             toast.success('Policy created successfully');
         },
         onError: (err) => {
@@ -37,7 +37,7 @@ export const usePolicies = () => {
     const updatePolicy = useMutation({
         mutationFn: ({ id, data }) => api.put(`/policy/${id}`, data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['policies']);
+            queryClient.invalidateQueries({ queryKey: ['policies'] });
             toast.success('Policy updated successfully');
         },
         onError: (err) => {

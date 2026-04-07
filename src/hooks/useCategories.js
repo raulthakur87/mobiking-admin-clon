@@ -31,7 +31,7 @@ export const useCategories = () => {
         mutationFn: ({ data }) => api.post('/categories/createCategory', data),
         enabled: canAdd,
         onSuccess: () => {
-            queryClient.invalidateQueries(['categories']);
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
             toast.success('Category created successfully');
         },
         onError: (err) => {
@@ -44,7 +44,7 @@ export const useCategories = () => {
         mutationFn: ({ id, data }) => api.put(`/categories/${id}`, data),
         enabled: canEdit,
         onSuccess: () => {
-            queryClient.invalidateQueries(['categories']);
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
             toast.success('Category updated successfully');
         },
         onError: (err) => {
@@ -57,7 +57,7 @@ export const useCategories = () => {
         mutationFn: (id) => api.delete(`/categories/${id}`),
         enabled: canDelete,
         onSuccess: () => {
-            queryClient.invalidateQueries(['categories']);
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
             toast.success('Category deleted successfully');
         },
         onError: (err) => {

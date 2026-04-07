@@ -111,7 +111,7 @@ export const useProducts = () => {
         mutationFn: (data) => api.post('/products/createProduct', data),
         enabled: canAdd,
         onSuccess: () => {
-            queryClient.invalidateQueries(['products']);
+            queryClient.invalidateQueries({ queryKey: ['products'] });
             toast.success('Product created successfully');
         },
         onError: (err) => {
@@ -124,7 +124,7 @@ export const useProducts = () => {
         mutationFn: ({ id, data }) => api.put(`/products/${id}`, data),
         enabled: canEdit,
         onSuccess: () => {
-            queryClient.invalidateQueries(['products']);
+            queryClient.invalidateQueries({ queryKey: ['products'] });
             toast.success('Product updated successfully');
         },
         onError: (err) => {
@@ -137,7 +137,7 @@ export const useProducts = () => {
         mutationFn: (data) => api.post('/products/addProductStock', data),
         enabled: canAdd,
         onSuccess: () => {
-            queryClient.invalidateQueries(['products','stock']);
+            queryClient.invalidateQueries({ queryKey: ['products', 'stock'] });
             toast.success('Stock Added successfully');
         },
         onError: (err) => {
@@ -148,7 +148,7 @@ export const useProducts = () => {
     const markProductChecked = useMutation({
         mutationFn: ({ id }) => api.put(`/products/check/${id}`),
         onSuccess: () => {
-            queryClient.invalidateQueries(['productsPagination','stock']);
+            queryClient.invalidateQueries({ queryKey: ['productsPagination', 'stock'] });
             toast.success('Product checked successfully');
         },
         onError: (err) => {
@@ -159,7 +159,7 @@ export const useProducts = () => {
     const updateProductStatus = useMutation({
         mutationFn: ({ data, id }) => api.put(`/products/status/${id}`, data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['productsPagination']);
+            queryClient.invalidateQueries({ queryKey: ['productsPagination'] });
             // toast.success('Stock Added successfully');
         },
         onError: (err) => {
@@ -181,7 +181,7 @@ export const useProducts = () => {
     // });
 
     return {
-        productsQuery, createProduct, getProductQuery, 
+        productsQuery, createProduct, getProductQuery,
         updateProduct, markProductChecked, addProductStock, getStockHistoryByProductQuery,
         // deleteProduct,
         productsPaginationQuery, updateProductStatus, availableProductsQuery, getProductByIdQuery,

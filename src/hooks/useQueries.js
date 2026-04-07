@@ -24,6 +24,16 @@ export const useQueries = () => {
         }
     });
 
+    const getQueryById = (queryId, enabled) => useQuery({
+        queryKey: ['query', queryId],
+        queryFn: () => api.get(`/queries/${queryId}`).then(res => res.data?.data || res.data),
+        enabled: Boolean(enabled && queryId),
+        staleTime: 0,
+        onError: (err) => {
+            toast.error(err?.response?.data?.message || 'Failed to fetch query details');
+        }
+    });
+
     const getQueriesByDate = ({ page, limit, startDate, endDate, searchQuery }) => useQuery({
         queryKey: ['queries', startDate, endDate, searchQuery, page, limit],
         queryFn: () =>
@@ -44,7 +54,7 @@ export const useQueries = () => {
     const assignQueries = useMutation({
         mutationFn: (data) => api.post('/queries/assign', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['queries']);
+            queryClient.invalidateQueries({ queryKey: ['queries'] });
             toast.success("Queries Assigned Successfully")
         },
         onError: (err) => {
@@ -55,7 +65,7 @@ export const useQueries = () => {
     const sendReply = useMutation({
         mutationFn: (data) => api.post('/queries/reply', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['queries']);
+            queryClient.invalidateQueries({ queryKey: ['queries'] });
             toast.success("Reply sent successfully")
         },
         onError: (err) => {
@@ -66,7 +76,7 @@ export const useQueries = () => {
     const closeQuery = useMutation({
         mutationFn: (data) => api.post('/queries/close', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['queries']);
+            queryClient.invalidateQueries({ queryKey: ['queries'] });
             toast.success("Query Close successfully")
         },
         onError: (err) => {
@@ -80,6 +90,7 @@ export const useQueries = () => {
         sendReply,
         closeQuery,
         getQueriesByDate,
+        getQueryById,
         permissions: { canView, canAdd, canEdit, canDelete },
     }
 }
