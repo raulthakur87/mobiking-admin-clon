@@ -23,8 +23,19 @@ export const useReports = () => {
         },
     })
 
+    const productSalesReportMutation = useMutation({
+        mutationFn: (data) => api.post("/reports/product-sales", data),
+        onSuccess: () => {
+            toast.success("Sales report generated successfully.")
+        },
+        onError: (err) => {
+            toast.error(err?.response?.data?.message || "Failed to generate sales report")
+        },
+    })
+
     return {
         reportMutation,
+        productSalesReportMutation,
         permissions: {
             canView,
             canAdd,

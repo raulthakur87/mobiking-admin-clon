@@ -38,6 +38,7 @@ const reportSchema = z.object({
         "Product",
         "SubCategory",
         "User",
+        "Brand",
     ]),
     columns: z.array(z.string()).min(1, "At least one column is required"),
     method: z.array(z.string()).optional(),
@@ -51,8 +52,7 @@ const reportSchema = z.object({
 // ---------------- COLUMN OPTIONS (UNCHANGED) ----------------
 const columnOptions = {
     User: [
-        "name", "email", "phoneNo", "address", "role", "departments",
-        "profilePicture", "documents", "createdBy", "orders", "wishlist", "cart",
+        "name", "email", "phoneNo", "address", "role", "orders",
         "createdAt", "updatedAt",
     ],
     Order: [
@@ -60,6 +60,7 @@ const columnOptions = {
         "shipmentId", "awbCode", "courierName", "pickupDate",
         "expectedDeliveryDate", "orderId", "type", "method",
         "orderAmount", "deliveryCharge", "discount", "gst",
+        "coupon", "couponCode", "couponType",
         "subtotal", "name", "email", "phoneNo", "address",
         "addressId", "userId", "items", "createdAt", "updatedAt",
     ],
@@ -83,6 +84,9 @@ const columnOptions = {
         "active", "featured", "deliveryCharge", "minOrderAmount",
         "minFreeDeliveryOrderAmount", "photos", "parentCategory",
         "products", "createdAt", "updatedAt",
+    ],
+    Brand: [
+        "name", "active", "image", "createdAt", "updatedAt"
     ],
 }
 
@@ -124,19 +128,20 @@ const formatDate = (date) =>
 // ================= COMPONENT =================
 export default function Page() {
 
-    const { reportMutation, permissions: {
+    const { reportMutation, productSalesReportMutation, permissions: {
         canView,
         canAdd,
     } } = useReports()
 
     const [selectAll, setSelectAll] = useState(false)
     const [isGSTMode, setIsGSTMode] = useState(false)
+    const [salesDate, setSalesDate] = useState({ from: "", to: "" })
 
     const form = useForm({
         resolver: zodResolver(reportSchema),
         mode: "onSubmit",
         defaultValues: {
-            model: "User",
+            model: "Product",
             columns: [],
             method: [],
         },
@@ -160,9 +165,19 @@ export default function Page() {
     const toggleColumn = (column) => {
         if (isGSTMode) return
         const current = form.getValues("columns")
-        const next = current.includes(column)
+        let next = current.includes(column)
             ? current.filter(c => c !== column)
             : [...current, column]
+
+        if (column === "coupon") {
+            if (next.includes("coupon")) {
+                if (!next.includes("couponCode")) next.push("couponCode")
+                if (!next.includes("couponType")) next.push("couponType")
+            } else {
+                next = next.filter(c => c !== "couponCode" && c !== "couponType")
+            }
+        }
+
         setValue("columns", next)
     }
 
@@ -227,16 +242,17 @@ export default function Page() {
             })
     }
 
-    const transformProduct = (products) =>  {
+    const transformProduct = (products) => {
         return products?.map(pr => {
             const brand = pr?.brand?.name;
             const category = pr?.category?.name;
             const images = pr?.images?.join(",");
-            const groups = pr?.groups?.map(gr => gr?.name)?.join(",");
-            const sellingPrice = pr?.sellingPrice && pr?.sellingPrice?.length 
-            ? pr?.sellingPrice[pr?.sellingPrice?.length -1]?.price : 0
+            const groups = pr?.groups?.map(gr => gr?.name || gr)?.join(",");
+            const sellingPrice = pr?.sellingPrice && pr?.sellingPrice?.length
+                ? pr?.sellingPrice[pr?.sellingPrice?.length - 1]?.price : 0
 
-            // console.log(pr?.images?.join(','));
+            const variants = pr?.variants || {}
+            const variantKeys = Object.keys(variants)
 
             return {
                 ...pr,
@@ -246,9 +262,113 @@ export default function Page() {
                 category,
                 groups,
                 orders: pr?.orders?.length,
-                variants: Object.entries(pr?.variants)?.length,
+                variants: variantKeys.length,
+                variantNames: variantKeys.join(", "),
             }
         })
+    }
+
+    const transformUser = (users) => {
+        return users?.map(user => {
+            return {
+                ...user,
+                orders: user?.orders?.length || 0,
+                orderCount: user?.orders?.length || 0,
+            }
+        })
+    }
+
+    const transformCategory = (items) => {
+        return items?.map(item => ({
+            ...item,
+            subCategories: item?.subCategories?.length || 0,
+            subCategoriesCount: item?.subCategories?.length || 0,
+        }))
+    }
+
+    const transformSubCategory = (items) => {
+        return items?.map(item => ({
+            ...item,
+            products: item?.products?.length || 0,
+            productCount: item?.products?.length || 0,
+            parentCategory: item?.parentCategory?.name || "",
+        }))
+    }
+
+    const transformGroup = (items) => {
+        return items?.map(item => ({
+            ...item,
+            products: item?.products?.length || 0,
+            productCount: item?.products?.length || 0,
+        }))
+    }
+
+    const transformBrand = (items) => {
+        return items?.map(item => ({
+            ...item,
+            // Brands might not have a direct products array, so we just return as is or map length if populated
+            productCount: item?.products?.length || 0,
+        }))
+    }
+
+    const transformOrderForItems = (orders, orderColumns) => {
+        const flattened = []
+        orders.forEach(order => {
+            if (order.items && order.items.length > 0) {
+                order.items.forEach((item, index) => {
+                    const row = { ...order }
+                    
+                    if (index > 0) {
+                        // Clear order-level columns for subsequent items to avoid repetition
+                        orderColumns.forEach(col => {
+                            if (col !== "items") {
+                                row[col] = ""
+                            }
+                        })
+                    }
+
+                    // Add item-specific fields
+                    row.productId = item.productId || ""
+                    row.itemName = item.fullName || ""
+                    row.variant = item.variantName || ""
+                    row.quantity = item.quantity || 0
+                    row.itemPrice = item.price || 0
+
+                    flattened.push(row)
+                })
+            } else {
+                flattened.push(order)
+            }
+        })
+        return flattened
+    }
+
+    const onProductSalesReport = async () => {
+        if (!salesDate.from || !salesDate.to) {
+            toast.error("Please select both from and to dates for the sales report.")
+            return
+        }
+        const res = await productSalesReportMutation.mutateAsync({
+            startDate: salesDate.from,
+            endDate: salesDate.to
+        })
+        const data = res?.data?.data || []
+        // Map data to capitalized keys for nice Excel headers
+        const formattedData = data.map(item => ({
+            "Product Name": item.productName,
+            "SKU": item.sku,
+            "Group": item.group,
+            "Set Type": item.setType,
+            "Unit Price": item.unitPrice,
+            "Qty": item.quantity,
+            "Total Value": item.totalValue
+        }))
+
+        exportToExcel(
+            ["Product Name", "SKU", "Group", "Set Type", "Unit Price", "Qty", "Total Value"],
+            formattedData,
+            "Product-Transaction-Sets.xlsx"
+        )
     }
 
     const onSubmit = async (values) => {
@@ -276,6 +396,64 @@ export default function Page() {
                 data,
                 `${values.model}-report.xlsx`
             )
+            return
+        }
+
+        if (values.model === "Order" && (values.columns.includes("items") || values.columns.includes("coupon") || values.columns.includes("couponCode") || values.columns.includes("couponType"))) {
+            let finalData = data
+            let finalColumns = [...values.columns]
+
+            if (values.columns.includes("items")) {
+                const orderColumns = values.columns.filter(col => col !== "items")
+                finalData = transformOrderForItems(data, orderColumns)
+                finalColumns = finalColumns.flatMap(col =>
+                    col === "items"
+                        ? ["productId", "itemName", "variant", "quantity", "itemPrice"]
+                        : col
+                )
+            }
+
+            // Ensure discount column is present for coupon selection
+            if (values.columns.includes("coupon") || values.columns.includes("couponCode") || values.columns.includes("couponType")) {
+                if (!finalColumns.includes("discount")) {
+                    finalColumns.push("discount")
+                }
+            }
+
+            // Remove meta column "coupon" from Excel export
+            finalColumns = finalColumns.filter(col => col !== "coupon")
+
+            exportToExcel(finalColumns, finalData, `${values.model}-report.xlsx`)
+            return
+        }
+
+        if (values.model === "User") {
+            data = transformUser(data)
+            exportToExcel(values.columns, data, `${values.model}-report.xlsx`)
+            return
+        }
+
+        if (values.model === "Category") {
+            data = transformCategory(data)
+            exportToExcel(values.columns, data, `${values.model}-report.xlsx`)
+            return
+        }
+
+        if (values.model === "SubCategory") {
+            data = transformSubCategory(data)
+            exportToExcel(values.columns, data, `${values.model}-report.xlsx`)
+            return
+        }
+
+        if (values.model === "Group") {
+            data = transformGroup(data)
+            exportToExcel(values.columns, data, `${values.model}-report.xlsx`)
+            return
+        }
+
+        if (values.model === "Brand") {
+            data = transformBrand(data)
+            exportToExcel(values.columns, data, `${values.model}-report.xlsx`)
             return
         }
 
@@ -319,6 +497,64 @@ export default function Page() {
                         >
                             Download GST Report
                         </Button>
+                    )}
+
+                    {selectedModel === "Product" && (
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline">
+                                    Download Sales Report
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-80 p-4" align="end">
+                                <div className="space-y-4">
+                                    <h4 className="font-bold">Sales Report Dates</h4>
+                                    <div className="space-y-2">
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-xs font-bold">From Date</label>
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button variant="outline" size="sm" className="w-full text-left font-normal text-xs">
+                                                        {salesDate.from || "Pick a date"}
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="p-0" align="start">
+                                                    <Calendar
+                                                        mode="single"
+                                                        selected={salesDate.from ? new Date(salesDate.from) : undefined}
+                                                        onSelect={(date) => setSalesDate(prev => ({ ...prev, from: formatDate(date) }))}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-xs font-bold">To Date</label>
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button variant="outline" size="sm" className="w-full text-left font-normal text-xs">
+                                                        {salesDate.to || "Pick a date"}
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="p-0" align="start">
+                                                    <Calendar
+                                                        mode="single"
+                                                        selected={salesDate.to ? new Date(salesDate.to) : undefined}
+                                                        onSelect={(date) => setSalesDate(prev => ({ ...prev, to: formatDate(date) }))}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                    </div>
+                                    <LoaderButton
+                                        loading={productSalesReportMutation.isPending}
+                                        onClick={onProductSalesReport}
+                                        className="w-full"
+                                    >
+                                        Download Excel
+                                    </LoaderButton>
+                                </div>
+                            </PopoverContent>
+                        </Popover>
                     )}
 
                     {canAdd &&
@@ -384,7 +620,7 @@ export default function Page() {
                                         </div>
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-h-[300px] overflow-y-auto p-2 border rounded-lg">
-                                            {columnOptions[selectedModel].map((column) => (
+                                            {(columnOptions[selectedModel] || []).map((column) => (
                                                 <div key={column} className="flex items-center space-x-2">
                                                     <Checkbox
                                                         id={column}
