@@ -11,13 +11,14 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import CourierCard from "./CourierCard"
-import { shiprocketLogin } from "@/lib/services/shiprocketLogin"
-import { getCouriersList } from "@/lib/services/getCouriersList"
+import { getServiceability } from "@/lib/services/shiprocketService"
 import LoaderButton from "@/components/custom/LoaderButton"
 import { useOrders } from "@/hooks/useOrders"
+import { useAuthStore } from "@/store/useAuthStore"
 
 export default function CourierDialog({ open, onOpenChange, order }) {
     const { acceptOrder } = useOrders()
+    const { accessToken } = useAuthStore()
 
     const [courierData, setCourierData] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -41,20 +42,14 @@ export default function CourierDialog({ open, onOpenChange, order }) {
     const handleGetCourierId = async () => {
         setLoading(true)
         try {
-            const loginData = await shiprocketLogin()
-            // console.log(formValues)
-            const res = await getCouriersList({
-                token: loginData?.token,
-                data: {
-                    pickup_postcode: Number(formValues.pickup_postcode),
-                    delivery_postcode: Number(formValues.delivery_postcode),
-                    cod: Number(formValues.cod),
-                    weight: Number(formValues.weight),
-                    // declared_value: 500
-                    is_recommendation_enabled:1
-                },
-            })
-            //   console.log(res?.data)
+            const res = await getServiceability({
+                pickup_postcode: Number(formValues.pickup_postcode),
+                delivery_postcode: Number(formValues.delivery_postcode),
+                cod: Number(formValues.cod),
+                weight: Number(formValues.weight),
+                is_recommendation_enabled: 1
+            }, accessToken)
+            console.log(res?.data)
 
             if (!res.data.data) {
                 console.log(res.data.message)
