@@ -28,7 +28,7 @@ export const useNotifications = () => {
     const createNotification = useMutation({
         mutationFn: (data) => api.post('/notifications', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['notifications']);
+            queryClient.invalidateQueries({ queryKey: ['notifications'] });
             toast.success('Notification created successfully');
         },
         onError: (err) => {
@@ -40,7 +40,7 @@ export const useNotifications = () => {
     const deleteNotification = useMutation({
         mutationFn: (id) => api.delete(`/notifications/${id}`),
         onSuccess: () => {
-            queryClient.invalidateQueries(['notifications']);
+            queryClient.invalidateQueries({ queryKey: ['notifications'] });
             toast.success('Notification deleted successfully');
         },
         onError: (err) => {

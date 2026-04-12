@@ -50,12 +50,11 @@ function Page() {
 
     const { queriesQuery, getQueriesByDate, permissions: { canView, canAdd, canEdit, canDelete } } = useQueries();
 
-    const { data: customQueriesData, isFetching, error } = getQueriesByDate({ page, limit, startDate, endDate, searchQuery: debouncedSearch })
+    const { data: customQueriesData, isLoading, error } = getQueriesByDate({ page, limit, startDate, endDate, searchQuery: debouncedSearch })
     const displayQueries = customQueriesData ?? [];
 
     const allQueries = queriesQuery?.data?.data || []
     const [filteredData, setFilteredData] = useState()
-
     const totalPages = displayQueries?.pagination?.totalPages || 1;
     const paginationRange = getPaginationRange(page, totalPages);
 
@@ -98,7 +97,7 @@ function Page() {
                 }}
             />
 
-            {queriesQuery.isLoading || isFetching
+            {isLoading
                 ? <TableSkeleton showHeader={false} />
                 : <QueryTable data={filteredData} canEdit={canEdit} />
             }

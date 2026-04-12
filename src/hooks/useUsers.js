@@ -29,9 +29,6 @@ export const useUsers = () => {
         onError: (err) => {
             toast.error(err?.response?.data?.message || 'Failed to fetch users');
         },
-        onSettled: () => {
-            queryClient.invalidateQueries(['users']);
-        }
     });
 
     // get all users
@@ -54,9 +51,6 @@ export const useUsers = () => {
         onError: (err) => {
             toast.error(err?.response?.data?.message || 'Failed to fetch employees');
         },
-        onSettled: () => {
-            queryClient.invalidateQueries(['employees']);
-        }
     });
 
     // Create User mutation
@@ -64,7 +58,7 @@ export const useUsers = () => {
         mutationFn: (data) => api.post('/users/createUser', data),
         enabled: canAdd,
         onSuccess: () => {
-            queryClient.invalidateQueries(['users']);
+            queryClient.invalidateQueries({ queryKey: ['users'] });
             toast.success('User created successfully');
         },
         onError: (err) => {
@@ -77,7 +71,7 @@ export const useUsers = () => {
         mutationFn: ({ id, data }) => api.put(`/users/employees/${id}`, data),
         enabled: canEdit,
         onSuccess: () => {
-            queryClient.invalidateQueries(['users']);
+            queryClient.invalidateQueries({ queryKey: ['users'] });
             toast.success('User updated successfully');
         },
         onError: (err) => {
@@ -90,7 +84,7 @@ export const useUsers = () => {
         mutationFn: (id) => api.delete(`/users/employees/${id}`),
         enabled: canDelete,
         onSuccess: () => {
-            queryClient.invalidateQueries(['users']);
+            queryClient.invalidateQueries({ queryKey: ['users'] });
             toast.success('User deleted successfully');
         },
         onError: (err) => {
@@ -116,7 +110,7 @@ export const useUsers = () => {
         mutationFn: (data) => api.post('/users/createCustomer', data),
         enabled: canAdd,
         onSuccess: () => {
-            queryClient.invalidateQueries(['users']);
+            queryClient.invalidateQueries({ queryKey: ['users'] });
             toast.success('Customer created successfully');
         },
         onError: (err) => {

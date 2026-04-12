@@ -16,11 +16,15 @@ import LoaderButton from "@/components/custom/LoaderButton"
 import CloseQueryDialog from "./CloseQueryDialog"
 import OrderOfQuery from "./OrderOfQuery"
 import Link from "next/link"
+import { Loader2 } from "lucide-react"
 
-function QuerySheet({ open, onOpenChange, query, canEdit }) {
-    const { sendReply } = useQueries();
+function QuerySheet({ open, onOpenChange, query: _query, canEdit }) {
+    const { sendReply, getQueryById } = useQueries();
     const [message, setMessage] = useState("")
     const [closeDialogOpen, setCloseDialogOpen] = useState(false)
+
+    const { data: fullQueryData, isFetching: isQueryLoading } = getQueryById(_query?._id, open);
+    const query = fullQueryData || _query;
 
     const handleSendMessage = async () => {
         if (message.trim() === "") return
@@ -41,7 +45,12 @@ function QuerySheet({ open, onOpenChange, query, canEdit }) {
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent side="right" className="w-full sm:min-w-screen flex flex-col sm:max-h-screen sm:overflow-hidden overflow-auto">
                 <SheetTitle className={'hidden'}>Query Sheet</SheetTitle>
-                <section className="flex flex-col-reverse sm:flex-row gap-4">
+                {isQueryLoading ? (
+                    <div className="flex h-[80vh] items-center justify-center w-full">
+                        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                    </div>
+                ) : (
+                    <section className="flex flex-col-reverse sm:flex-row gap-4">
                     <div className="w-full flex-1 sm:h-screen sm:overflow-y-auto bg-gray-100 px-4">
                         <div className="flex items-center justify-between py-3">
                             <h1 className="font-bold text-xl">Order Details</h1>
@@ -186,7 +195,8 @@ function QuerySheet({ open, onOpenChange, query, canEdit }) {
                         </div>
                     </div>
 
-                </section>
+                    </section>
+                )}
             </SheetContent>
 
             <CloseQueryDialog

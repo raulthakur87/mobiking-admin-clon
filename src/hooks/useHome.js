@@ -26,7 +26,7 @@ export const useHome = () => {
     const updateHome = useMutation({
         mutationFn: (data) => api.put('/home/683ec8e43b89a8e66dba4274', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['home']);
+            queryClient.invalidateQueries({ queryKey: ['home'] });
             toast.success('Home updated successfully');
         },
         onError: (err) => {

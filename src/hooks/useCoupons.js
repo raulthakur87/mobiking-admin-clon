@@ -35,7 +35,7 @@ export const useCoupons = () => {
     const createCoupon = useMutation({
         mutationFn: (data) => api.post('/coupon', data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['coupons']);
+            queryClient.invalidateQueries({ queryKey: ['coupons'] });
             toast.success('Coupon created successfully');
         },
         onError: (err) => {
@@ -47,7 +47,7 @@ export const useCoupons = () => {
     const updateCoupon = useMutation({
         mutationFn: (data) => api.put(`/coupon`, data),
         onSuccess: () => {
-            queryClient.invalidateQueries(['coupons']);
+            queryClient.invalidateQueries({ queryKey: ['coupons'] });
             toast.success('Coupon updated successfully');
         },
         onError: (err) => {
@@ -59,7 +59,7 @@ export const useCoupons = () => {
     const deleteCoupon = useMutation({
         mutationFn: (id) => api.delete(`/coupon/${id}`),
         onSuccess: () => {
-            queryClient.invalidateQueries(['coupons']);
+            queryClient.invalidateQueries({ queryKey: ['coupons'] });
             toast.success('Coupon deleted successfully');
         },
         onError: (err) => {

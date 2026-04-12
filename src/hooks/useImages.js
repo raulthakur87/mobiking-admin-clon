@@ -27,7 +27,7 @@ export const useImages = () => {
         mutationFn: (data) => localApi.post('/images', data),
         enabled: canAdd,
         onSuccess: () => {
-            queryClient.invalidateQueries(['images']);
+            queryClient.invalidateQueries({ queryKey: ['images'] });
             imagesQuery.refetch();
             toast.success('Image uploaded');
         },
@@ -38,7 +38,7 @@ export const useImages = () => {
         mutationFn: ({ publicId }) => localApi.delete('/images', { data: { publicId } }),
         enabled: canDelete,
         onSuccess: () => {
-            queryClient.invalidateQueries(['images']);
+            queryClient.invalidateQueries({ queryKey: ['images'] });
             toast.success('Image deleted');
         },
         onError: err => toast.error(err?.response?.data?.message || 'Delete failed'),
