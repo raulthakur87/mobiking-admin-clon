@@ -18,7 +18,6 @@ import { useOrders } from "@/hooks/useOrders"
 import Loader from "@/components/Loader"
 import { getServiceability } from "@/lib/services/shiprocketService"
 import { useAuthStore } from "@/store/useAuthStore"
-import { is } from './../../../../../.next/server/chunks/3224';
 
 export default function CourierDialog({ open, onOpenChange, order, customerNumber }) {
     const { returnOrder } = useOrders()
