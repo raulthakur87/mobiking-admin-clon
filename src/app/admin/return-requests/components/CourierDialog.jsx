@@ -16,17 +16,21 @@ import { getCouriersList } from "@/lib/services/getCouriersList"
 import LoaderButton from "@/components/custom/LoaderButton"
 import { useOrders } from "@/hooks/useOrders"
 import Loader from "@/components/Loader"
+import { getServiceability } from "@/lib/services/shiprocketService"
+import { useAuthStore } from "@/store/useAuthStore"
+import { is } from './../../../../../.next/server/chunks/3224';
 
 export default function CourierDialog({ open, onOpenChange, order, customerNumber }) {
     const { returnOrder } = useOrders()
+    const { accessToken } = useAuthStore()
 
     const [courierData, setCourierData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [selectedCourier, setSelectedCourier] = useState(null)
     const [formValues, setFormValues] = useState({
-        pickup_postcode: "110065",
+        pickup_postcode: order.pincode || "",
         // pickup_postcode: "201206",
-        delivery_postcode: order.pincode || "",
+        delivery_postcode: "110065",
         cod: order.method === "COD" ? 1 : 0,
         weight: 0.5,
         length: 10,
@@ -34,17 +38,60 @@ export default function CourierDialog({ open, onOpenChange, order, customerNumbe
         height: 5,
     })
 
+    // console.log(order?.returnData)
+
     const handleChange = (e) => {
         const { name, value } = e.target
         setFormValues((prev) => ({ ...prev, [name]: value }))
     }
 
+    // const handleGetCourierId = async () => {
+    //     setLoading(true)
+    //     // console.log("Called")
+    //     try {
+    //         const loginData = await shiprocketLogin();
+    //         // console.log("Order: ",order);
+    //         let payload = {
+    //             is_return: 1
+    //         }
+    //         if (order?.returnData?.order_id) {
+    //             payload.order_id = order?.returnData?.order_id
+    //         }
+    //         else {
+    //             return;
+    //         }
+
+    //         // console.log(formValues)
+    //         const res = await getCouriersList({
+    //             token: loginData?.token,
+    //             data: payload,
+    //         })
+    //         //   console.log(res?.data)
+
+    //         if (!res.data.data) {
+    //             console.log(res.data.message)
+    //         }
+    //         setCourierData(res?.data?.data)
+    //     } catch (error) {
+    //         console.error(error)
+    //     } finally {
+    //         setLoading(false)
+    //     }
+    // }
+
+    // useEffect(() => {
+    //     if (order) handleGetCourierId();
+    // }, [order, customerNumber])
+
+    // useEffect(() => {
+    //     setCourierData(null);
+    // }, [onOpenChange])
+
+    // const list = courierData?.available_courier_companies || []
+
     const handleGetCourierId = async () => {
         setLoading(true)
-        // console.log("Called")
         try {
-            const loginData = await shiprocketLogin();
-            // console.log("Order: ",order);
             let payload = {
                 is_return: 1
             }
@@ -54,13 +101,16 @@ export default function CourierDialog({ open, onOpenChange, order, customerNumbe
             else {
                 return;
             }
-
-            // console.log(formValues)
-            const res = await getCouriersList({
-                token: loginData?.token,
-                data: payload,
-            })
-            //   console.log(res?.data)
+            const res = await getServiceability({
+                pickup_postcode: Number(formValues.pickup_postcode),
+                delivery_postcode: Number(formValues.delivery_postcode),
+                cod: Number(formValues.cod),
+                weight: Number(formValues.weight),
+                is_recommendation_enabled: 1,
+                is_return: 1,
+                order_id: order?.returnData?.order_id
+            }, accessToken)
+            // console.log(res?.data)
 
             if (!res.data.data) {
                 console.log(res.data.message)
@@ -75,11 +125,13 @@ export default function CourierDialog({ open, onOpenChange, order, customerNumbe
 
     useEffect(() => {
         if (order) handleGetCourierId();
-    }, [order, customerNumber])
+    }, [onOpenChange, order])
 
     useEffect(() => {
         setCourierData(null);
     }, [onOpenChange])
+
+
 
     const list = courierData?.available_courier_companies || []
 

@@ -42,7 +42,7 @@ function page() {
     const [limit, setLimit] = useState(10);
 
     const { getCancelRequestOrders, permissionsReturn: { canViewReturn, canAddReturn, canEditReturn, canDeleteReturn } } = useOrders();
-    const { data: returnReqOrders, isFetching, error } = getCancelRequestOrders({ requestType: 'Return', startDate, endDate, page, limit });
+    const { data: returnReqOrders, isLoading, error } = getCancelRequestOrders({ requestType: 'Return', startDate, endDate, page, limit });
 
     const totalPages = returnReqOrders?.pagination?.totalPages || 1
     const paginationRange = getPaginationRange(page, totalPages)
@@ -68,7 +68,7 @@ function page() {
                 </div>
             </div>
 
-            {isFetching ?
+            {isLoading ?
                 <TableSkeleton showHeader={false} showPagination={false} />
                 : <ReturnOrdersTable
                     error={error}
