@@ -15,6 +15,7 @@ import { getServiceability } from "@/lib/services/shiprocketService"
 import LoaderButton from "@/components/custom/LoaderButton"
 import { useOrders } from "@/hooks/useOrders"
 import { useAuthStore } from "@/store/useAuthStore"
+import { toast } from "react-hot-toast"
 
 export default function CourierDialog({ open, onOpenChange, order }) {
     const { acceptOrder } = useOrders()
@@ -23,6 +24,7 @@ export default function CourierDialog({ open, onOpenChange, order }) {
     const [courierData, setCourierData] = useState(null)
     const [loading, setLoading] = useState(false)
     const [selectedCourier, setSelectedCourier] = useState(null)
+    const [reason, setReason] = useState('')
     const [formValues, setFormValues] = useState({
         pickup_postcode: "110065",
         // pickup_postcode: "201206",
@@ -69,17 +71,20 @@ export default function CourierDialog({ open, onOpenChange, order }) {
     const list = courierData?.available_courier_companies || []
 
     async function handlePlaceShiprocketOrder() {
+        if (!selectedCourier) {
+            toast.error("Please select a courier company.")
+            return
+        }
 
         try {
-            acceptOrder.mutateAsync({
+            await acceptOrder.mutateAsync({
                 orderId: order._id,
-                courierId: selectedCourier
+                courierId: selectedCourier,
+                reason: reason
             })
-            if (acceptOrder.isSuccess) {
-                onOpenChange(false)
-            }
+            onOpenChange(false)
         } catch (error) {
-            console.log(error)
+            console.error("Failed to accept order:", error)
         }
     }
 
@@ -187,13 +192,27 @@ export default function CourierDialog({ open, onOpenChange, order }) {
                 )}
 
                 {courierData &&
-                    <div className="flex justify-end items-center">
-                        <LoaderButton
-                            onClick={handlePlaceShiprocketOrder}
-                            loading={acceptOrder.isPending}
-                            className={'w-fit'}>
-                            Place Order on Shiprocket
-                        </LoaderButton>
+                    <div className="flex flex-col gap-4 mt-2 pt-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Shipping Reason (Optional)
+                            </label>
+                            <textarea
+                                className="w-full border border-gray-300 rounded-md p-2 text-sm"
+                                placeholder="Enter reason for shipping..."
+                                rows={2}
+                                value={reason}
+                                onChange={(e) => setReason(e.target.value)}
+                            />
+                        </div>
+                        <div className="flex justify-end items-center">
+                            <LoaderButton
+                                onClick={handlePlaceShiprocketOrder}
+                                loading={acceptOrder.isPending}
+                                className={'w-fit'}>
+                                Place Order on Shiprocket
+                            </LoaderButton>
+                        </div>
                     </div>
                 }
             </DialogContent>

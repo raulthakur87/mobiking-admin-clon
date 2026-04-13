@@ -1,49 +1,60 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useOrders } from '@/hooks/useOrders'
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
+import AcceptDialog from '../../components/AcceptDialog'
 
 function UpdateStatus({ order, orderId, status }) {
     const { updateOrder } = useOrders()
+    const [acceptDialogOpen, setAcceptDialogOpen] = useState(false)
+    const [currentStatus, setCurrentStatus] = useState(status)
+
+    useEffect(() => {
+        setCurrentStatus(status)
+    }, [status])
 
     const STATUSES = [
         "New",
         "Accepted",
         "Hold"
-        // "Shipped",
-        // "Delivered",
     ]
 
     function isDisabled(status) {
         if (order.status != "New")
             return true;
-        // else if (status != "Accepted")
-        //     return true;
-
         return false;
     }
 
     async function handleUpdateStatus(value) {
         const toastId = toast.loading('Updating Status...')
         const data = {
-            status: value
+            status: value,
+            reason: ""
         }
         try {
-            const res = await updateOrder.mutateAsync({
+            await updateOrder.mutateAsync({
                 id: orderId,
                 data: data
             })
-            console.log(res)
             toast.success('Status updated', { id: toastId })
         } catch (error) {
             toast.error('Error in updating status', { id: toastId })
+            setCurrentStatus(order.status)
+        }
+    }
 
+    const onValueChange = (value) => {
+        if (value === "Accepted") {
+            setAcceptDialogOpen(true)
+        } else {
+            setCurrentStatus(value)
+            handleUpdateStatus(value)
         }
     }
 
     return (
         <div>
-            <Select defaultValue={status} onValueChange={(e) => handleUpdateStatus(e)}>
+            <Select value={currentStatus} onValueChange={onValueChange}>
                 <SelectTrigger>
                     <SelectValue placeholder="Update Status Manually" />
                 </SelectTrigger>
@@ -59,6 +70,15 @@ function UpdateStatus({ order, orderId, status }) {
                     ))}
                 </SelectContent>
             </Select>
+
+            <AcceptDialog 
+                open={acceptDialogOpen}
+                onOpenChange={(open) => {
+                    setAcceptDialogOpen(open)
+                    if (!open) setCurrentStatus(order.status)
+                }}
+                order={order}
+            />
         </div>
     )
 }

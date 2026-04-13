@@ -37,6 +37,13 @@ const STATUS_VARIANTS = {
     Hold: 'secondary',
 }
 
+const COUPON_TYPE = {
+    online: "Prepaid",
+    oneTime: "One Time",
+    firstTime: "First Time",
+    general: "General"
+}
+
 export function OrderViewDialog({ order, children, canEditCancel }) {
     const safe = (value) => (value !== null && value !== undefined && value !== '' ? value : '-')
     const [rejectDialog, setRejectDialog] = useState(false)
@@ -70,17 +77,41 @@ export function OrderViewDialog({ order, children, canEditCancel }) {
                         </DialogDescription>
                     </DialogHeader>
 
-                    {/* Customer & Shipping Info */}
-                    <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 text-sm">
+                    <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2 text-sm">
                         <div>
-                            <h4 className="font-medium">Customer</h4>
+                            <Badge variant={'secondary'} className={'mb-1'}>Customer Details</Badge>
                             <p><strong>Name:</strong> {safe(order?.name)}</p>
                             <p><strong>Email:</strong> {safe(order?.email)}</p>
                             <p><strong>Phone:</strong> {safe(order?.phoneNo)}</p>
                             <p><strong>Address:</strong> {safe(order?.address)}</p>
+                            {
+                                order?.status == "Accepted" && (
+                                    <p><strong>Accepted At:</strong> {safe(order?.acceptedAt ? format(new Date(order?.acceptedAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Shipped" && (
+                                    <p><strong>Shipped At:</strong> {safe(order?.shippedAt ? format(new Date(order?.shippedAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Delivered" && (
+                                    <p><strong>Delivered At:</strong> {safe(order?.deliveredAt ? format(new Date(order?.deliveredAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Accepted" && order?.acceptedReason && (
+                                    <p><strong>Remarks:</strong> {safe(order?.acceptedReason)}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Shipped" && order?.shippedReason && (
+                                    <p><strong>Remarks:</strong> {safe(order?.shippedReason)}</p>
+                                )
+                            }
                         </div>
                         <div>
-                            <h4 className="font-medium">Shipping</h4>
+                            <Badge variant={'secondary'} className={'mb-1'}>Shipping</Badge>
                             <p><strong>Created:</strong>{' '}{order?.createdAt ? format(new Date(order?.createdAt), 'dd MMM yyyy, hh:mm a') : '-'}</p>
                             <p><strong>Ship Status:</strong> {safe(order?.shippingStatus)}</p>
                             <p><strong>AWB:</strong> {safe(order?.awbCode)}</p>
@@ -88,6 +119,14 @@ export function OrderViewDialog({ order, children, canEditCancel }) {
                             <p>
                                 <strong>ETA:</strong>{' '}
                                 {order?.expectedDeliveryDate ? format(new Date(order?.expectedDeliveryDate), 'dd MMM yyyy') : '-'}
+                            </p>
+                            <p>
+                                <strong>Label Generated:</strong>{' '}
+                                {order?.labelGeneratedAt ? format(new Date(order?.labelGeneratedAt), 'dd MMM yyyy, hh:mm a') : '-'}
+                            </p>
+                            <p>
+                                <strong>Manifest Generated:</strong>{' '}
+                                {order?.manifestGeneratedAt ? format(new Date(order?.manifestGeneratedAt), 'dd MMM yyyy, hh:mm a') : '-'}
                             </p>
                         </div>
                     </section>
@@ -118,21 +157,50 @@ export function OrderViewDialog({ order, children, canEditCancel }) {
                         </TableBody>
                     </Table>
 
-                    {/* Pricing Summary */}
                     <section className="mt-4 space-y-1 text-sm">
                         <div className="flex justify-between">
-                            <span>Subtotal</span><span>₹{order?.subtotal != null ? order?.subtotal?.toFixed(2) : '-'}</span>
+                            <span>Subtotal</span>
+                            <span>₹{order?.subtotal != null ? order?.subtotal?.toFixed(2) : '-'}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span>Delivery Charge</span><span>₹{order?.deliveryCharge != null ? order?.deliveryCharge?.toFixed(2) : '-'}</span>
+                            <span>Delivery Charge</span>
+                            <span>₹{order?.deliveryCharge != null ? order?.deliveryCharge?.toFixed(2) : '-'}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span>Discount</span><span>₹{order?.discount != null ? order?.discount?.toFixed(2) : '-'}</span>
+                            <span>Discount</span>
+                            <span>₹{order?.discount != null ? order?.discount?.toFixed(2) : '-'}</span>
                         </div>
+                        {
+                            (order?.coupon?.code || order?.couponCode) && (
+                                <div className="flex justify-between text-green-600">
+                                    <span>
+                                        Coupon Applied (
+                                        {order?.coupon?.code || order?.couponCode}
+                                        {order?.coupon?.type || order?.couponType
+                                            ? ` - ${COUPON_TYPE[order?.coupon?.type] || COUPON_TYPE[order?.couponType]}`
+                                            : ""}
+                                        )
+                                    </span>
+                                    <span>-₹{order?.discount != null ? order?.discount?.toFixed(2) : '-'}</span>
+                                </div>
+                            )
+                        }
                         <div className="flex justify-between font-bold border-t pt-1">
-                            <span>Total</span><span>₹{order?.orderAmount != null ? order?.orderAmount?.toFixed(2) : '-'}</span>
+                            <span>Total</span>
+                            <span>₹{order?.orderAmount != null ? order?.orderAmount?.toFixed(2) : '-'}</span>
                         </div>
                     </section>
+                    
+                    {/* Hold Order Display Reason */}
+                    {
+                        order?.status == "Hold" &&
+                        <section className="mt-6 text-sm p-4 rounded-md border border-blue-600 bg-blue-100 text-blue-600">
+                            <p>
+                                <strong>Order on Hold: </strong>
+                                <span>{order?.reason}</span>
+                            </p>
+                        </section>
+                    }
 
                     {/* Requests History */}
                     {order?.requests && order?.requests?.length > 0 && (

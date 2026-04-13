@@ -128,16 +128,16 @@ export const useOrders = () => {
     });
 
   const acceptOrder = useMutation({
-    mutationFn: ({ orderId, courierId }) =>
+    mutationFn: ({ orderId, courierId, reason }) =>
       api
-        .post("/orders/accept", { orderId, courierId })
+        .post("/orders/accept", { orderId, courierId, reason })
         .then((res) => res.data),
     onSuccess: () => {
-      toast.success("Order accepted!");
+      toast.success("Order Shipped Successfully!");
       queryClient.invalidateQueries({ queryKey: ["order"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (err) => toast.error(err?.response?.data?.message || "Failed to accept order"),
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to ship order"),
   });
 
   const rejectOrder = useMutation({
@@ -204,6 +204,19 @@ export const useOrders = () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
     onError: (err) => toast.error(err?.response?.data?.message || "Failed to reject return request"),
+  });
+
+  const markAsDelivered = useMutation({
+    mutationFn: ({ orderId }) =>
+      api
+        .post("/orders/mark-delivered-manually", { orderId })
+        .then((res) => res.data),
+    onSuccess: () => {
+      toast.success("Order marked as Delivered!");
+      queryClient.invalidateQueries({ queryKey: ["order"] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to mark order as Delivered"),
   });
 
   const createPosOrder = useMutation({
@@ -327,6 +340,7 @@ export const useOrders = () => {
     rejectCancelRequest,
     holdOrder,
     returnOrder,
+    markAsDelivered,
     rejectReturnRequest,
     createPosOrder,
     rejectOrder,

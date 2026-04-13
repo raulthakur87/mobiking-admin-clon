@@ -32,7 +32,7 @@ function page() {
     const [rejectOpen, setRejectOpen] = useState(false)
     const [cancelOpen, setCancelOpen] = useState(false)
 
-    const { getSingleOrderQuery, onlyAdmin, permissions: { canView, canAdd, canEdit, canDelete } } = useOrders()
+    const { getSingleOrderQuery, onlyAdmin, markAsDelivered, permissions: { canView, canAdd, canEdit, canDelete } } = useOrders()
     const { data: orderResp, isLoading, error } = getSingleOrderQuery(id)
     const order = orderResp?.data || {}
 
@@ -117,12 +117,81 @@ function page() {
                             Cancel
                         </Button>
                     }
+                    {(order?.status === 'New' || order?.status === 'Accepted') && !order?.abondonedOrder && isAdmin &&
+                        <Button
+                            onClick={() => {
+                                if (window.confirm("Are you sure you want to mark this order as Delivered manually?")) {
+                                    markAsDelivered.mutateAsync({ orderId: order._id })
+                                }
+                            }}
+                            variant="success"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+                            disabled={markAsDelivered.isPending}
+                        >
+                            Mark Delivered
+                        </Button>
+                    }
                 </div>
 
             </div>
+
             <div className='space-y-3'>
                 {/* Upper Details */}
                 <UpperDetailss order={order} admin={isAdmin} canEdit={canEdit} />
+
+                {/* Tracking Details */}
+                <PCard className="px-5 bg-white mb-6">
+                    <h2 className="text-lg font-semibold text-gray-700 mb-4 pb-2">Order Tracking History</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                        <div>
+                            <span className="block text-xs font-medium uppercase text-gray-400">Accepted At</span>
+                            <span className="mt-1 block text-base font-semibold text-gray-900">
+                                {order?.acceptedAt ? format(new Date(order?.acceptedAt), 'dd MMM yyyy, hh:mm a') : "—"}
+                            </span>
+                            {order?.acceptedReason && (
+                                <span className="mt-1 block text-sm text-emerald-600 font-medium italic">
+                                    "{order.acceptedReason}"
+                                </span>
+                            )}
+                        </div>
+                        <div>
+                            <span className="block text-xs font-medium uppercase text-gray-400">Shiprocket Created</span>
+                            <span className="mt-1 block text-base font-semibold text-gray-900">
+                                {order?.shiprocketOrderCreatedAt ? format(new Date(order?.shiprocketOrderCreatedAt), 'dd MMM yyyy, hh:mm a') : "—"}
+                            </span>
+                        </div>
+                        <div>
+                            <span className="block text-xs font-medium uppercase text-gray-400">Shipped At</span>
+                            <span className="mt-1 block text-base font-semibold text-gray-900">
+                                {order?.shippedAt ? format(new Date(order?.shippedAt), 'dd MMM yyyy, hh:mm a') : "—"}
+                            </span>
+                            {order?.shippingReason && (
+                                <span className="mt-1 block text-sm text-blue-600 font-medium italic">
+                                    "{order.shippingReason}"
+                                </span>
+                            )}
+                        </div>
+                        <div>
+                            <span className="block text-xs font-medium uppercase text-gray-400">Label Generated</span>
+                            <span className="mt-1 block text-base font-semibold text-gray-900">
+                                {order?.labelGeneratedAt ? format(new Date(order?.labelGeneratedAt), 'dd MMM yyyy, hh:mm a') : "—"}
+                            </span>
+                        </div>
+                        <div>
+                            <span className="block text-xs font-medium uppercase text-gray-400">Manifest Generated</span>
+                            <span className="mt-1 block text-base font-semibold text-gray-900">
+                                {order?.manifestGeneratedAt ? format(new Date(order?.manifestGeneratedAt), 'dd MMM yyyy, hh:mm a') : "—"}
+                            </span>
+                        </div>
+                        <div>
+                            <span className="block text-xs font-medium uppercase text-gray-400">Delivered At</span>
+                            <span className="mt-1 block text-base font-semibold text-gray-900">
+                                {order?.deliveredAt ? format(new Date(order?.deliveredAt), 'dd MMM yyyy, hh:mm a') : "—"}
+                            </span>
+                        </div>
+                    </div>
+                </PCard>
+
                 <PaymentDetails order={order} />
                 <PersonalDetails order={order} canEdit={canEdit} />
                 <ItemsTable
@@ -130,11 +199,11 @@ function page() {
                     isNewOrder={isNewOrder}
                     canEdit={canEdit}
                 />
-                
+
                 {order?.returnData &&
                     <ReturnShippingDetails order={order} />
                 }
-                
+
                 {order?.shipmentId &&
                     <ShippingDetails order={order} />
                 }

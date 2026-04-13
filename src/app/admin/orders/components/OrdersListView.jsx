@@ -102,6 +102,8 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                             ? ((cancelledOrders / customerOrderNumber) * 100).toFixed(1)
                             : '0.0';
 
+                        const hasRaisedRequest = o.requests?.some(req => req.isRaised && !req.isResolved);
+
                         return (
                             <motion.tr
                                 key={o._id}
@@ -110,14 +112,24 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -10 }}
                                 transition={{ duration: 0.3 }}
-                                className="hover:bg-gray-100 scrollbar-hide"
+                                className={cn(
+                                    "hover:bg-gray-100 scrollbar-hide transition-colors relative",
+                                    hasRaisedRequest && "bg-red-50 hover:bg-red-100 border-l-4 border-l-red-600 "
+                                )}
                             >
                                 <TableCell>{i + 1}</TableCell>
 
                                 <TableCell>
-                                    <Link href={`/admin/orders/${o._id}`}>
-                                        {o?.orderId || '-'}
-                                    </Link>
+                                    <div className="flex flex-col">
+                                        <Link href={`/admin/orders/${o._id}`} className="font-medium text-primary">
+                                            {o?.orderId || '-'}
+                                        </Link>
+                                        {hasRaisedRequest && (
+                                            <Badge variant="destructive" className="text-[9px] px-1 py-0 h-4 w-fit mt-1 animate-pulse">
+                                                PENDING REQUEST
+                                            </Badge>
+                                        )}
+                                    </div>
                                 </TableCell>
 
                                 <TableCell className="capitalize flex-col">
@@ -155,14 +167,14 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                                         <div className='flex gap-2 items-center justify-between'>
                                             <p className='font-semibold'>{o?.method}</p>
                                             {!abandoned &&
-                                            <div className='px-1 py-1 bg-gray-100 text-gray-500 border border-gray-300 rounded-md cursor-pointer'
-                                                onClick={() => {
-                                                    setSelectedOrder(o)
-                                                    setUpdatePayment(true)
-                                                }}
-                                            >
-                                                <BsPencil />
-                                            </div>
+                                                <div className='px-1 py-1 bg-gray-100 text-gray-500 border border-gray-300 rounded-md cursor-pointer'
+                                                    onClick={() => {
+                                                        setSelectedOrder(o)
+                                                        setUpdatePayment(true)
+                                                    }}
+                                                >
+                                                    <BsPencil />
+                                                </div>
                                             }
                                         </div>
                                         {o.paymentStatus == "Paid" ?
@@ -171,16 +183,16 @@ export default function OrdersListView({ error, orders = [], canEdit, orderType 
                                         }
                                     </div>
                                 </TableCell>
-                        {!abandoned &&
-                                <TableCell>
-                                    <StatusUpdate
-                                        order={o}
-                                        orderId={o?._id}
-                                        status={o?.status}
-                                        canEdit={canEdit}
-                                    />
-                                </TableCell>
-                    }
+                                {!abandoned &&
+                                    <TableCell>
+                                        <StatusUpdate
+                                            order={o}
+                                            orderId={o?._id}
+                                            status={o?.status}
+                                            canEdit={canEdit}
+                                        />
+                                    </TableCell>
+                                }
 
                                 <TableCell>
                                     <div>{format(new Date(o.createdAt), 'dd MMM yyyy')}</div>

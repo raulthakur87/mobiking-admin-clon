@@ -41,7 +41,7 @@ const STATUS_VARIANTS = {
 }
 
 const COUPON_TYPE = {
-   online : "Prepaid", 
+    online: "Prepaid",
     oneTime: "One Time",
     firstTime: "First Time",
     general: "General"
@@ -53,6 +53,7 @@ export function OrderViewDialog({ order, children }) {
     const [rejectDialog, setRejectDialog] = useState(false)
     const [rejectOrderDialog, setRejectOrderDialog] = useState(false)
     const [holdDialog, setHoldDialog] = useState(false)
+    const { markAsDelivered } = useOrders()
 
     // console.log(order)
 
@@ -90,6 +91,31 @@ export function OrderViewDialog({ order, children }) {
                             <p><strong>Email:</strong> {safe(order?.email)}</p>
                             <p><strong>Phone:</strong> {safe(order?.phoneNo)}</p>
                             <p><strong>Address:</strong> {safe(order?.address)}</p>
+                            {
+                                order?.status == "Accepted" && (
+                                    <p><strong>Accepted At:</strong> {safe(order?.acceptedAt ? format(new Date(order?.acceptedAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Shipped" && (
+                                    <p><strong>Shipped At:</strong> {safe(order?.shippedAt ? format(new Date(order?.shippedAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Delivered" && (
+                                    <p><strong>Delivered At:</strong> {safe(order?.deliveredAt ? format(new Date(order?.deliveredAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Accepted" && order?.acceptedReason && (
+                                    <p><strong>Remarks:</strong> {safe(order?.acceptedReason)}</p>
+                                )
+                            }
+                            {
+                                order?.status == "Shipped" && order?.shippedReason && (
+                                    <p><strong>Remarks:</strong> {safe(order?.shippedReason)}</p>
+                                )
+                            }
                         </div>
                         <div>
                             <Badge variant={'secondary'} className={'mb-1'}>Shipping</Badge>
@@ -101,8 +127,38 @@ export function OrderViewDialog({ order, children }) {
                                 <strong>ETA:</strong>{' '}
                                 {order?.expectedDeliveryDate ? format(new Date(order?.expectedDeliveryDate), 'dd MMM yyyy') : '-'}
                             </p>
+                            <p>
+                                <strong>Label Generated:</strong>{' '}
+                                {order?.labelGeneratedAt ? format(new Date(order?.labelGeneratedAt), 'dd MMM yyyy, hh:mm a') : '-'}
+                            </p>
+                            <p>
+                                <strong>Manifest Generated:</strong>{' '}
+                                {order?.manifestGeneratedAt ? format(new Date(order?.manifestGeneratedAt), 'dd MMM yyyy, hh:mm a') : '-'}
+                            </p>
                         </div>
                     </section>
+
+                    {/* Manual Tracking Milestones */}
+                    {/* <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4 p-3 bg-gray-50 rounded-lg border text-xs">
+                        <div>
+                            <p className="text-gray-500 uppercase font-medium">Accepted</p>
+                            <p className="font-semibold">{order?.acceptedAt ? format(new Date(order?.acceptedAt), 'dd MMM, hh:mm a') : "—"}</p>
+                            {order?.acceptedReason && <p className="text-emerald-600 italic truncate max-w-[150px]" title={order.acceptedReason}>"{order.acceptedReason}"</p>}
+                        </div>
+                        <div>
+                            <p className="text-gray-500 uppercase font-medium">Shiprocket</p>
+                            <p className="font-semibold">{order?.shiprocketOrderCreatedAt ? format(new Date(order?.shiprocketOrderCreatedAt), 'dd MMM, hh:mm a') : "—"}</p>
+                        </div>
+                        <div>
+                            <p className="text-gray-500 uppercase font-medium">Shipped</p>
+                            <p className="font-semibold">{order?.shippedAt ? format(new Date(order?.shippedAt), 'dd MMM, hh:mm a') : "—"}</p>
+                            {order?.shippingReason && <p className="text-blue-600 italic truncate max-w-[150px]" title={order.shippingReason}>"{order.shippingReason}"</p>}
+                        </div>
+                        <div>
+                            <p className="text-gray-500 uppercase font-medium">Delivered</p>
+                            <p className="font-semibold">{order?.deliveredAt ? format(new Date(order?.deliveredAt), 'dd MMM, hh:mm a') : "—"}</p>
+                        </div>
+                    </div> */}
 
                     {/* Return Shipping Data */}
                     {order?.returnData && order?.returnData && (
@@ -155,6 +211,41 @@ export function OrderViewDialog({ order, children }) {
                         </TableBody>
                     </Table>
 
+                    {/* Lifecycle Tracking */}
+                    {/* <section className="border rounded-md p-3 my-4 text-sm bg-gray-50 flex flex-col gap-3">
+                        <div className="border-b pb-1 font-semibold text-gray-700">Order Tracking Details</div>
+                        
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                            <div>
+                                <p className="text-xs text-gray-500 uppercase font-medium">Accepted At</p>
+                                <p className="font-semibold text-gray-900">{order?.acceptedAt ? format(new Date(order?.acceptedAt), 'dd MMM yyyy, hh:mm a') : '-'}</p>
+                                {order?.acceptedReason && <p className="text-xs text-emerald-600 mt-1 italic font-medium">Reason: "{order.acceptedReason}"</p>}
+                            </div>
+
+                            <div>
+                                <p className="text-xs text-gray-400 uppercase font-medium">Shiprocket Created At</p>
+                                <p className="font-semibold text-gray-900">{order?.shiprocketOrderCreatedAt ? format(new Date(order?.shiprocketOrderCreatedAt), 'dd MMM yyyy, hh:mm a') : '-'}</p>
+                            </div>
+
+                            <div>
+                                <p className="text-xs text-gray-500 uppercase font-medium">Shipped At</p>
+                                <p className="font-semibold text-gray-900">{order?.shippedAt ? format(new Date(order?.shippedAt), 'dd MMM yyyy, hh:mm a') : '-'}</p>
+                                {order?.shippingReason && <p className="text-xs text-blue-600 mt-1 italic font-medium">Reason: "{order.shippingReason}"</p>}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p className="text-xs text-gray-500 uppercase font-medium">Label Generated</p>
+                                    <p className="font-semibold text-gray-900">{order?.labelGeneratedAt ? format(new Date(order?.labelGeneratedAt), 'dd MMM yyyy') : '-'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-gray-500 uppercase font-medium">Manifest Generated</p>
+                                    <p className="font-semibold text-gray-900">{order?.manifestGeneratedAt ? format(new Date(order?.manifestGeneratedAt), 'dd MMM yyyy') : '-'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section> */}
+
                     {/* Pricing Summary */}
                     {/* <section className="mt-4 space-y-1 text-sm">
                         <div className="flex justify-between">
@@ -189,19 +280,19 @@ export function OrderViewDialog({ order, children }) {
                         </div>
 
                         {
-                        (order?.coupon?.code || order?.couponCode) && (
-                            <div className="flex justify-between text-green-600">
-                                <span>
-                                    Coupon Applied (
-                                    {order?.coupon?.code || order?.couponCode}
-                                    {order?.coupon?.type || order?.couponType
-                                        ? ` - ${COUPON_TYPE[order?.coupon?.type] || COUPON_TYPE[order?.couponType]}`
-                                        : ""}
-                                    )
-                                </span>
-                                <span>-₹{order?.discount != null ? order?.discount?.toFixed(2) : '-'}</span>
-                            </div>
-                        )
+                            (order?.coupon?.code || order?.couponCode) && (
+                                <div className="flex justify-between text-green-600">
+                                    <span>
+                                        Coupon Applied (
+                                        {order?.coupon?.code || order?.couponCode}
+                                        {order?.coupon?.type || order?.couponType
+                                            ? ` - ${COUPON_TYPE[order?.coupon?.type] || COUPON_TYPE[order?.couponType]}`
+                                            : ""}
+                                        )
+                                    </span>
+                                    <span>-₹{order?.discount != null ? order?.discount?.toFixed(2) : '-'}</span>
+                                </div>
+                            )
                         }
 
                         <div className="flex justify-between font-bold border-t pt-1">
@@ -221,6 +312,8 @@ export function OrderViewDialog({ order, children }) {
                             </p>
                         </section>
                     }
+
+
 
                     {/* Requests History */}
                     {order?.requests && order?.requests?.length > 0 && (
@@ -246,7 +339,7 @@ export function OrderViewDialog({ order, children }) {
                     )}
 
                     {/* Action buttons */}
-                    <DialogFooter className="mt-6 flex gap-1">
+                    <DialogFooter className="mt-6 flex items-end gap-1">
 
                         {/* accept order */}
                         {order?.status === 'New' && order?.requests?.length <= 0 && !order?.abondonedOrder &&
@@ -270,10 +363,20 @@ export function OrderViewDialog({ order, children }) {
                             </div>
                         }
 
-                        {order?.status == "New" &&
-                            <Button variant="outline" onClick={() => { setHoldDialog(true) }}>Hold</Button>
+                        {(order?.status === 'New' || order?.status === 'Accepted') && !order?.abondonedOrder &&
+                            <Button
+                                variant="success"
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                onClick={() => {
+                                    if (window.confirm("Are you sure you want to mark this order as Delivered manually?")) {
+                                        markAsDelivered.mutateAsync({ orderId: order._id })
+                                    }
+                                }}
+                                disabled={markAsDelivered.isPending}
+                            >
+                                Mark Delivered
+                            </Button>
                         }
-
 
                     </DialogFooter>
                 </DialogContent>

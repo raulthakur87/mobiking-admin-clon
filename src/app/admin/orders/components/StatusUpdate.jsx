@@ -1,10 +1,17 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useOrders } from '@/hooks/useOrders'
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
+import AcceptDialog from './AcceptDialog'
 
 function StatusUpdate({ order, orderId, status, canEdit }) {
     const { updateOrder } = useOrders()
+    const [acceptDialogOpen, setAcceptDialogOpen] = useState(false)
+    const [currentStatus, setCurrentStatus] = useState(status)
+
+    useEffect(() => {
+        setCurrentStatus(status)
+    }, [status])
 
     const STATUSES = [
         "New",
@@ -42,25 +49,33 @@ function StatusUpdate({ order, orderId, status, canEdit }) {
     async function handleUpdateStatus(value) {
         const toastId = toast.loading('Updating Status...')
         const data = {
-            status: value
+            status: value,
+            reason: ""
         }
         try {
-            const res = await updateOrder.mutateAsync({
+            await updateOrder.mutateAsync({
                 id: orderId,
                 data: data
             })
-            console.log(res)
             toast.dismiss(toastId);
-            // toast.success('Status updated', { id: toastId })
         } catch (error) {
             toast.error('Error in updating status', { id: toastId })
+            setCurrentStatus(order.status)
+        }
+    }
 
+    const onValueChange = (value) => {
+        if (value === "Accepted") {
+            setAcceptDialogOpen(true)
+        } else {
+            setCurrentStatus(value)
+            handleUpdateStatus(value)
         }
     }
 
     return (
         <div>
-            <Select defaultValue={status} onValueChange={(e) => handleUpdateStatus(e)}>
+            <Select value={currentStatus} onValueChange={onValueChange}>
                 <SelectTrigger className={`max-h-6 text-xs p-1 bg-${variant}-100`}>
                     <SelectValue placeholder="Update Status" />
                 </SelectTrigger>
@@ -76,6 +91,15 @@ function StatusUpdate({ order, orderId, status, canEdit }) {
                     ))}
                 </SelectContent>
             </Select>
+
+            <AcceptDialog 
+                open={acceptDialogOpen}
+                onOpenChange={(open) => {
+                    setAcceptDialogOpen(open)
+                    if (!open) setCurrentStatus(order.status)
+                }}
+                order={order}
+            />
         </div>
     )
 }

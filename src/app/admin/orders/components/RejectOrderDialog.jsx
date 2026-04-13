@@ -19,17 +19,17 @@ export default function RejectDialog({ open, onOpenChange, order }) {
     const [selectedReason, setSelectedReason] = useState('')
     const [customReason, setCustomReason] = useState('')
 
-    const handleReject = () => {
+    const handleReject = async () => {
         const finalReason = selectedReason === "Other" ? customReason.trim() : selectedReason
         if (!order?._id || !finalReason) return
         try {
-            rejectOrder.mutateAsync({
+            await rejectOrder.mutateAsync({
                 orderId: order._id,
                 reason: finalReason
             })
             onOpenChange(false)
         } catch (error) {
-            console.log(error)
+            console.error("Failed to reject order:", error)
         }
     }
 
