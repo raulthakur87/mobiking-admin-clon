@@ -372,11 +372,12 @@ export default function Page() {
             "Set Type": item.setType,
             "Unit Price": item.unitPrice,
             "Qty": item.quantity,
-            "Total Value": item.totalValue
+            "Total Value": item.totalValue,
+            "Last Purchase Price": item.lastPurchasePrice
         }))
 
         exportToExcel(
-            ["Product Name", "SKU", "Group", "Set Type", "Unit Price", "Qty", "Total Value"],
+            ["Product Name", "SKU", "Group", "Set Type", "Unit Price", "Qty", "Total Value", "Last Purchase Price"],
             formattedData,
             "Product-Transaction-Sets.xlsx"
         )

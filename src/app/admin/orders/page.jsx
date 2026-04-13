@@ -32,6 +32,8 @@ import toast from 'react-hot-toast'
 import axios from 'axios'
 import { useAuthStore } from '@/store/useAuthStore'
 import NotAuthorizedPage from '@/components/notAuthorized'
+import { useReports } from '@/hooks/useReports'
+import { exportToExcel } from '@/lib/exportToExcel'
 
 const TABS = [
     { key: 'all', label: 'ALL ORDERS' },
@@ -209,6 +211,7 @@ export default function Page() {
     }, [])
 
     const { getOrdersByDate, onlyAdmin, getSalesByDate, permissions: { canView, canAdd, canEdit, canDelete }, } = useOrders();
+    const { reportMutation } = useReports();
 
     const formattedStart = format(range?.from, 'dd MMM yyyy')
     const formattedEnd = format(range?.to, 'dd MMM yyyy')
@@ -319,6 +322,62 @@ export default function Page() {
             toast.dismiss(toastId);
         }
     };
+    
+    const handleDownloadTodayLabels = async () => {
+        const todayStr = format(new Date(), 'yyyy-MM-dd');
+        const columns = [
+            "_id", "orderId", "name", "phoneNo", "type", "method", "status",
+            "shippingLabelUrl", "shippingManifestUrl", "shipmentId", "awbCode",
+            "courierName", "shippingStatus", "pickupDate", "expectedDeliveryDate",
+            "createdAt", "updatedAt"
+        ];
+
+        try {
+            const res = await reportMutation.mutateAsync({
+                model: "Order",
+                startDate: todayStr,
+                endDate: todayStr,
+                dateField: "shippedAt",
+                status: ["Shipped"],
+                columns: columns
+            });
+
+            const data = res?.data?.data || res?.data || [];
+            if (data.length === 0) {
+                toast.error("No orders found for today.");
+                return;
+            }
+
+            // Map to nice Excel headers
+            const formattedData = data.map(order => ({
+                "ID": order._id,
+                "Order ID": order.orderId,
+                "Customer Name": order.name,
+                "Phone": order.phoneNo,
+                "Type": order.type,
+                "Payment": order.method,
+                "Status": order.status,
+                "Label URL": order.shippingLabelUrl || "N/A",
+                "Manifest URL": order.shippingManifestUrl || "N/A",
+                "Shipment ID": order.shipmentId || "N/A",
+                "AWB": order.awbCode || "N/A",
+                "Courier": order.courierName || "N/A",
+                "Shipping Status": order.shippingStatus || "N/A",
+                "Pickup Date": order.pickupDate ? format(new Date(order.pickupDate), 'dd MMM yyyy') : "N/A",
+                "Exp. Delivery": order.expectedDeliveryDate ? format(new Date(order.expectedDeliveryDate), 'dd MMM yyyy') : "N/A",
+                "Created At": order.createdAt ? format(new Date(order.createdAt), 'dd-MM-yyyy HH:mm') : "N/A",
+                "Updated At": order.updatedAt ? format(new Date(order.updatedAt), 'dd-MM-yyyy HH:mm') : "N/A"
+            }));
+
+            exportToExcel(
+                Object.keys(formattedData[0]),
+                formattedData,
+                `Today-Order-Labels-${todayStr}.xlsx`
+            );
+        } catch (err) {
+            console.error("Export failed:", err);
+        }
+    };
 
     useEffect(() => {
         // console.log(csvData)
@@ -358,12 +417,22 @@ export default function Page() {
                     {
                         onlyAdmin() &&
                         (
-                            <Button variant="outline"
-                                disabled={isLoading}
-                                onClick={handleExportData}
-                            >
-                                Export as CSV
-                            </Button>
+                            <>
+                                <Button variant="outline"
+                                    disabled={reportMutation.isPending}
+                                    onClick={handleDownloadTodayLabels}
+                                    className="border-primary text-primary hover:bg-primary/10"
+                                >
+                                    {reportMutation.isPending ? <Loader2 className="animate-spin mr-2" /> : null}
+                                    Download Today's Labels
+                                </Button>
+                                <Button variant="outline"
+                                    disabled={isLoading}
+                                    onClick={handleExportData}
+                                >
+                                    Export as CSV
+                                </Button>
+                            </>
                         )
                     }
 
