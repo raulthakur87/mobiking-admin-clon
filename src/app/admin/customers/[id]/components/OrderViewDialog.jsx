@@ -33,6 +33,11 @@ const STATUS_VARIANTS = {
 
 export function OrderViewDialog({ order, children }) {
     const safe = (value) => (value !== null && value !== undefined && value !== '' ? value : '-');
+    const safeDate = (dateVal, fmt = 'dd MMM yyyy, hh:mm a') => {
+        if (!dateVal) return '-';
+        const d = new Date(dateVal);
+        return isNaN(d.getTime()) ? '-' : format(d, fmt);
+    }
 
     return (
         <>
@@ -64,7 +69,7 @@ export function OrderViewDialog({ order, children }) {
                         </div>
                         <div>
                             <p><strong>Phone:</strong> {safe(order?.phoneNo)}</p>
-                            <p><strong>Created:</strong>{' '}{order?.createdAt ? format(new Date(order?.createdAt), 'dd MMM yyyy, hh:mm a') : '-'}</p>
+                            <p><strong>Created:</strong>{' '}{order?.createdAt ? safeDate(order?.createdAt, 'dd MMM yyyy, hh:mm a') : '-'}</p>
                             <p><strong>Payment Status:</strong>
                                 <Badge variant={order?.paymentStatus == 'Paid' ? 'green' : 'yellow'}>
                                     {safe(order?.paymentStatus)}
@@ -132,12 +137,12 @@ export function OrderViewDialog({ order, children }) {
                                     <li key={i} className="border rounded p-2">
                                         <p><strong>Type:</strong> {safe(r.type)}</p>
                                         <p><strong>Raised: </strong>
-                                            {r.isRaised ? `Yes at ${format(new Date(r.raisedAt), 'dd MMM yyyy hh:mm a')}` : 'No'}
+                                            {r.isRaised ? `Yes at ${safeDate(r.raisedAt, 'dd MMM yyyy hh:mm a')}` : 'No'}
                                         </p>
                                         <p><strong>Status:</strong> {safe(r.status)}</p>
                                         <p><strong>Reason:</strong> {safe(r.reason)}</p>
                                         <p><strong>Resolved: </strong>
-                                            {r.resolvedAt ? format(new Date(r.resolvedAt), 'dd MMM yyyy hh:mm a') : '-'}
+                                            {r.resolvedAt ? safeDate(r.resolvedAt, 'dd MMM yyyy hh:mm a') : '-'}
                                         </p>
                                     </li>
                                 ))}

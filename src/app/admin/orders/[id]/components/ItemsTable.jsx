@@ -129,7 +129,7 @@ function ItemsTable({ order, isNewOrder, canEdit }) {
                                                         <Minus className="cursor-pointer hover:text-red-600 transition-all duration-200 ease-in-out" />
                                                     </MiniLoaderButton>
                                                 </div>
-                                            : <div>-</div>}
+                                                : <div>-</div>}
                                         </TableCell>
                                     }
                                 </TableRow>
@@ -168,11 +168,14 @@ function ItemsTable({ order, isNewOrder, canEdit }) {
                     </div>
                 </div>
             </div>
-            <AddItemDialog
-                open={addingItem}
-                onOpenChange={setAddingItem}
-                orderId={order?._id}
-            />
+            {
+                addingItem &&
+                <AddItemDialog
+                    open={addingItem}
+                    onOpenChange={setAddingItem}
+                    orderId={order?._id}
+                />
+            }
 
             <OrderChargesDetailsDialog
                 open={open}

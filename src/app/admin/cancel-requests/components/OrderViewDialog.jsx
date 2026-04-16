@@ -46,6 +46,11 @@ const COUPON_TYPE = {
 
 export function OrderViewDialog({ order, children, canEditCancel }) {
     const safe = (value) => (value !== null && value !== undefined && value !== '' ? value : '-')
+    const safeDate = (dateVal, fmt = 'dd MMM yyyy, hh:mm a') => {
+        if (!dateVal) return '-';
+        const d = new Date(dateVal);
+        return isNaN(d.getTime()) ? '-' : format(d, fmt);
+    }
     const [rejectDialog, setRejectDialog] = useState(false)
     const [rejectCancelDialog, setRejectCancelDialog] = useState(false)
 
@@ -86,17 +91,17 @@ export function OrderViewDialog({ order, children, canEditCancel }) {
                             <p><strong>Address:</strong> {safe(order?.address)}</p>
                             {
                                 order?.status == "Accepted" && (
-                                    <p><strong>Accepted At:</strong> {safe(order?.acceptedAt ? format(new Date(order?.acceptedAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                    <p><strong>Accepted At:</strong> {safe(order?.acceptedAt ? safeDate(order?.acceptedAt, 'dd MMM yyyy, hh:mm a') : '-')}</p>
                                 )
                             }
                             {
                                 order?.status == "Shipped" && (
-                                    <p><strong>Shipped At:</strong> {safe(order?.shippedAt ? format(new Date(order?.shippedAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                    <p><strong>Shipped At:</strong> {safe(order?.shippedAt ? safeDate(order?.shippedAt, 'dd MMM yyyy, hh:mm a') : '-')}</p>
                                 )
                             }
                             {
                                 order?.status == "Delivered" && (
-                                    <p><strong>Delivered At:</strong> {safe(order?.deliveredAt ? format(new Date(order?.deliveredAt), 'dd MMM yyyy, hh:mm a') : '-')}</p>
+                                    <p><strong>Delivered At:</strong> {safe(order?.deliveredAt ? safeDate(order?.deliveredAt, 'dd MMM yyyy, hh:mm a') : '-')}</p>
                                 )
                             }
                             {
@@ -112,21 +117,21 @@ export function OrderViewDialog({ order, children, canEditCancel }) {
                         </div>
                         <div>
                             <Badge variant={'secondary'} className={'mb-1'}>Shipping</Badge>
-                            <p><strong>Created:</strong>{' '}{order?.createdAt ? format(new Date(order?.createdAt), 'dd MMM yyyy, hh:mm a') : '-'}</p>
+                            <p><strong>Created:</strong>{' '}{order?.createdAt ? safeDate(order?.createdAt, 'dd MMM yyyy, hh:mm a') : '-'}</p>
                             <p><strong>Ship Status:</strong> {safe(order?.shippingStatus)}</p>
                             <p><strong>AWB:</strong> {safe(order?.awbCode)}</p>
                             <p><strong>Courier:</strong> {safe(order?.courierName)}</p>
                             <p>
                                 <strong>ETA:</strong>{' '}
-                                {order?.expectedDeliveryDate ? format(new Date(order?.expectedDeliveryDate), 'dd MMM yyyy') : '-'}
+                                {order?.expectedDeliveryDate ? safeDate(order?.expectedDeliveryDate, 'dd MMM yyyy') : '-'}
                             </p>
                             <p>
                                 <strong>Label Generated:</strong>{' '}
-                                {order?.labelGeneratedAt ? format(new Date(order?.labelGeneratedAt), 'dd MMM yyyy, hh:mm a') : '-'}
+                                {order?.labelGeneratedAt ? safeDate(order?.labelGeneratedAt, 'dd MMM yyyy, hh:mm a') : '-'}
                             </p>
                             <p>
                                 <strong>Manifest Generated:</strong>{' '}
-                                {order?.manifestGeneratedAt ? format(new Date(order?.manifestGeneratedAt), 'dd MMM yyyy, hh:mm a') : '-'}
+                                {order?.manifestGeneratedAt ? safeDate(order?.manifestGeneratedAt, 'dd MMM yyyy, hh:mm a') : '-'}
                             </p>
                         </div>
                     </section>
@@ -211,12 +216,12 @@ export function OrderViewDialog({ order, children, canEditCancel }) {
                                     <li key={i} className="border rounded p-2">
                                         <p><strong>Type:</strong> {safe(r.type)}</p>
                                         <p><strong>Raised: </strong>
-                                            {r.isRaised ? `Yes at ${format(new Date(r.raisedAt), 'dd MMM yyyy hh:mm a')}` : 'No'}
+                                            {r.isRaised ? `Yes at ${safeDate(r.raisedAt, 'dd MMM yyyy hh:mm a')}` : 'No'}
                                         </p>
                                         <p><strong>Status:</strong> {safe(r.status)}</p>
                                         <p><strong>Reason:</strong> {safe(r.reason)}</p>
                                         <p><strong>Resolved: </strong>
-                                            {r.resolvedAt ? format(new Date(r.resolvedAt), 'dd MMM yyyy hh:mm a') : '-'}
+                                            {r.resolvedAt ? safeDate(r.resolvedAt, 'dd MMM yyyy hh:mm a') : '-'}
                                         </p>
                                     </li>
                                 ))}
