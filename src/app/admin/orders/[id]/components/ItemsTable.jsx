@@ -177,11 +177,14 @@ function ItemsTable({ order, isNewOrder, canEdit }) {
                 />
             }
 
-            <OrderChargesDetailsDialog
-                open={open}
-                onOpenChange={setOpen}
-                user={order}
-            />
+            {
+                open &&
+                <OrderChargesDetailsDialog
+                    open={open}
+                    onOpenChange={setOpen}
+                    user={order}
+                />
+            }
         </PCard>
     )
 }
