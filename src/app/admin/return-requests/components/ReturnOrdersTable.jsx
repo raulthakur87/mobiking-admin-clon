@@ -40,7 +40,7 @@ export default function ReturnOrdersTable({ error, orders = [], canEditReturn })
         )
     }
 
-    if (orders.length === 0) {
+    if (orders?.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center py-12 bg-white border">
                 <HeadphoneOff className="w-12 h-12 text-gray-400" />
@@ -80,7 +80,7 @@ export default function ReturnOrdersTable({ error, orders = [], canEditReturn })
                             const customerOrderNumber = o?.userId?.orders?.length || 0
                             const variant = STATUS_VARIANTS[o.status] || 'default'
 
-                            const returnedOrders = (o?.userId?.orders?.filter(item => item.status === 'Returned')).length;
+                            const returnedOrders = (o?.userId?.orders?.filter(item => item?.status === 'Returned'))?.length || 0;
                             const returnPercent = ((returnedOrders / customerOrderNumber) * 100).toFixed(1)
 
                             return (
@@ -137,37 +137,37 @@ export default function ReturnOrdersTable({ error, orders = [], canEditReturn })
                                     <TableCell>
                                         <div className='flex flex-col gap-1'>
                                             <Badge variant={'secondary'}>
-                                            {
-                                                o?.requests[o?.requests.length - 1]?.status == "Rejected"
-                                                    ? "Rejected"
-                                                    : o?.requests[o?.requests.length - 1]?.status == "Pending"
-                                                        ? "Pending"
-                                                        :(o?.status == "Returned" || o?.returnData?.pickupScheduled || o?.returnData?.pickup_generated) 
-                                                        ? "Accepted"
-                                                        : (
-                                                            o?.returnData?.awb_code &&
-                                                            o?.returnData?.courier_name &&
-                                                            o?.returnData?.assigned_date_time?.date
-                                                        ) ? "Courier Assigned"
-                                                            : o?.returnData?.order_id
-                                                                ? "Return Order Created"
-                                                                : "Pending"
-                                            }
-                                        </Badge>
-                                        { o?.status != "Returned" && o?.requests[o?.requests.length - 1]?.status == "Accepted" &&
-                                            <span className='text-xs px-2 text-gray-500 font-medium'>
                                                 {
-                                                    (o?.returnData?.pickupScheduled || o?.returnData?.pickup_generated) ? "Pickup Scheduled"
-                                                    : (o?.returnData?.awb_code &&
-                                                        o?.returnData?.courier_name &&
-                                                        o?.returnData?.assigned_date_time?.date
-                                                    ) ? "Schedule Pickup Now"
-                                                        : o?.returnData?.order_id
-                                                            ? "Assign Courier Now"
-                                                            : "Accept and Create Order Now"
+                                                    o?.requests[o?.requests.length - 1]?.status == "Rejected"
+                                                        ? "Rejected"
+                                                        : o?.requests[o?.requests.length - 1]?.status == "Pending"
+                                                            ? "Pending"
+                                                            : (o?.status == "Returned" || o?.returnData?.pickupScheduled || o?.returnData?.pickup_generated)
+                                                                ? "Accepted"
+                                                                : (
+                                                                    o?.returnData?.awb_code &&
+                                                                    o?.returnData?.courier_name &&
+                                                                    o?.returnData?.assigned_date_time?.date
+                                                                ) ? "Courier Assigned"
+                                                                    : o?.returnData?.order_id
+                                                                        ? "Return Order Created"
+                                                                        : "Pending"
                                                 }
-                                            </span>
-                                        }
+                                            </Badge>
+                                            {o?.status != "Returned" && o?.requests[o?.requests.length - 1]?.status == "Accepted" &&
+                                                <span className='text-xs px-2 text-gray-500 font-medium'>
+                                                    {
+                                                        (o?.returnData?.pickupScheduled || o?.returnData?.pickup_generated) ? "Pickup Scheduled"
+                                                            : (o?.returnData?.awb_code &&
+                                                                o?.returnData?.courier_name &&
+                                                                o?.returnData?.assigned_date_time?.date
+                                                            ) ? "Schedule Pickup Now"
+                                                                : o?.returnData?.order_id
+                                                                    ? "Assign Courier Now"
+                                                                    : "Accept and Create Order Now"
+                                                    }
+                                                </span>
+                                            }
                                         </div>
                                     </TableCell>
 
