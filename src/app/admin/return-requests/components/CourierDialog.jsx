@@ -100,15 +100,16 @@ export default function CourierDialog({ open, onOpenChange, order, customerNumbe
             else {
                 return;
             }
-            const res = await getServiceability({
-                pickup_postcode: Number(formValues.pickup_postcode),
-                delivery_postcode: Number(formValues.delivery_postcode),
-                cod: Number(formValues.cod),
-                weight: Number(formValues.weight),
-                is_recommendation_enabled: 1,
-                is_return: 1,
-                order_id: order?.returnData?.order_id
-            }, accessToken)
+            // {
+            //     pickup_postcode: Number(formValues.pickup_postcode),
+            //     delivery_postcode: Number(formValues.delivery_postcode),
+            //     cod: Number(formValues.cod),
+            //     weight: Number(formValues.weight),
+            //     is_recommendation_enabled: 1,
+            //     is_return: 1,
+            //     order_id: order?.returnData?.order_id
+            // }
+            const res = await getServiceability(payload, accessToken)
             // console.log(res?.data)
 
             if (!res.data.data) {
