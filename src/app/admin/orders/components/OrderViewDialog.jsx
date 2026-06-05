@@ -26,6 +26,7 @@ import AcceptDialog from './AcceptDialog'
 import CancelDialog from './CancelDialog'
 import RejectDialog from './RejectOrderDialog'
 import HoldDialog from './HoldOrder'
+import CancelRejectDialog from '../../cancel-requests/components/CancelRejectDialog'
 
 // Map each order status to a Badge variant
 const STATUS_VARIANTS = {
@@ -56,6 +57,7 @@ export function OrderViewDialog({ order, children }) {
     }
     const [acceptDialog, setAcceptDialog] = useState(false)
     const [rejectDialog, setRejectDialog] = useState(false)
+    const [cancelRejectDialog, setCancelRejectDialog] = useState(false)
     const [rejectOrderDialog, setRejectOrderDialog] = useState(false)
     const [holdDialog, setHoldDialog] = useState(false)
     const { markAsDelivered } = useOrders()
@@ -370,7 +372,7 @@ export function OrderViewDialog({ order, children }) {
                                 <p className='text-sm text-gray-500'>Cancel Request</p>
                                 <div className=" flex gap-1">
                                     <Button variant="outline" onClick={() => { setRejectDialog(true) }}>Accept</Button>
-                                    <Button variant="outline">Reject</Button>
+                                    <Button variant="outline" onClick={() => { setCancelRejectDialog(true) }}>Reject</Button>
                                 </div>
                             </div>
                         }
@@ -415,6 +417,12 @@ export function OrderViewDialog({ order, children }) {
             <CancelDialog
                 open={rejectDialog}
                 onOpenChange={setRejectDialog}
+                order={order}
+            />
+
+            <CancelRejectDialog
+                open={cancelRejectDialog}
+                onOpenChange={setCancelRejectDialog}
                 order={order}
             />
         </>
